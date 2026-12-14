@@ -99,7 +99,7 @@
       .reveal ...................... elementos que entran al hacer scroll
       .hero-circuit .cta-circuit ... canvas de particulas (hero y franja final)
       #storyEstudio .story-step .... recorrido con scroll del caso estudio (bloque 12)
-      .story-intro .lap-fit ........ apertura de la notebook 3D del recorrido (bloque 12)
+      .story-stage .story-rail ..... notebook 3D y ritmo del recorrido (bloque 12)
       #calc #calcHoras #calcCta .... calculadora de tiempo de la franja final (bloque 11)
 
   ACCESIBILIDAD
@@ -350,27 +350,82 @@
 
 
       <!-- =====================================================================
-           RECORRIDO CON SCROLL (prueba) — caso estudio juridico
-           El video queda fijo mientras los pasos de la izquierda pasan con el
-           scroll. Cada paso tiene data-t0 / data-t1 (segundos del video): al
-           quedar en el medio de la pantalla, el video salta a ese tramo y lo
-           repite. Lo maneja el bloque 12 del JS.
-           Para sacarlo: borrar este <div class="story"> y el bloque 12. El
-           caso sigue completo en la lista de abajo.
-           El video usa el mismo archivo que el caso (assets/estudio.mp4),
-           codificado con un cuadro clave cada 3 s para que los saltos sean
-           instantaneos.
+           RECORRIDO CON SCROLL — caso estudio juridico
+           Una notebook en 3D se da vuelta y se abre; despues la camara
+           "entra" a la pantalla hasta llenar la ventana, asi el sistema se
+           lee casi a tamano real mientras pasan los pasos; al final se aleja.
+           Todo lo mueve el scroll (bloque 12 del JS).
+
+           Estructura:
+             .story-stage ... lo que se ve, fijo (sticky) mientras se scrollea
+             .story-rail .... columna invisible que marca el ritmo:
+                              .story-intro (apertura) + los 5 pasos +
+                              .story-outro (alejarse). Va en la misma celda de
+                              la grilla que el stage, por debajo.
+           Cada paso tiene data-t0 / data-t1 (segundos del video): mientras
+           esta activo el video repite ese tramo.
+           Para sacarlo: borrar este <div class="story"> y el bloque 12.
            ===================================================================== -->
       <div class="story" id="storyEstudio">
         <div class="story-head">
           <span class="story-kicker">Un caso por dentro</span>
           <h3 class="story-title">El sistema del estudio jurídico, paso a paso</h3>
         </div>
-        <div class="story-grid">
-          <div class="story-left">
-          <!-- espacio que se scrollea mientras la notebook se da vuelta y se abre -->
-          <div class="story-intro" aria-hidden="true"></div>
-          <ol class="story-steps">
+
+        <div class="story-track">
+
+          <div class="story-stage">
+            <div class="lap-fit">
+              <div class="lap-scene">
+                <div class="lap-body">
+                  <div class="lap-base" aria-hidden="true">
+                    <div class="lap-deck"><i class="lap-keys"></i><i class="lap-pad"></i></div>
+                    <div class="lap-edge lap-edge--front"></div>
+                    <div class="lap-edge lap-edge--back"></div>
+                    <div class="lap-edge lap-edge--left"></div>
+                    <div class="lap-edge lap-edge--right"></div>
+                  </div>
+                  <div class="lap-lid">
+                    <div class="lap-lid-back" aria-hidden="true"></div>
+                    <div class="lap-lid-front">
+                      <div class="lap-screen">
+                        <div class="story-frame case-video" data-title="Estudio jurídico" data-kicker="Sistema">
+                          <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg"
+                                 muted playsinline preload="none"></video>
+                          <span class="story-badge" aria-hidden="true"><b id="storyNum">01</b> / 05 · <span id="storyName">Todo el estudio, de un vistazo</span></span>
+                          <button class="case-video-open" type="button" aria-label="Ver el video completo en grande">
+                            <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                            <span class="case-video-open-txt">Ver completo</span>
+                          </button>
+                          <div class="story-bar" aria-hidden="true"><i id="storyBar"></i></div>
+                        </div>
+                        <i class="lap-glare" aria-hidden="true"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- texto del paso activo (lo copia el JS desde la lista de abajo) -->
+            <div class="story-caption" aria-hidden="true">
+              <span class="story-num" id="storyCapNum">01</span>
+              <strong id="storyCapTitle">Todo el estudio, de un vistazo</strong>
+              <p id="storyCapText">Al entrar ven cuántas causas hay activas, en qué etapa está cada una y qué audiencias y vencimientos vienen.</p>
+            </div>
+
+            <nav class="story-dots" aria-label="Pasos del recorrido">
+          <button class="story-dot is-active" type="button" aria-label="Ir al paso 1: Todo el estudio, de un vistazo"></button>
+          <button class="story-dot" type="button" aria-label="Ir al paso 2: Cargar una causa lleva segundos"></button>
+          <button class="story-dot" type="button" aria-label="Ir al paso 3: Todo el expediente en un solo lugar"></button>
+          <button class="story-dot" type="button" aria-label="Ir al paso 4: Audiencias y vencimientos, a la vista"></button>
+          <button class="story-dot" type="button" aria-label="Ir al paso 5: El estudio en cifras, y quién tocó qué"></button>
+            </nav>
+          </div>
+
+          <div class="story-rail">
+            <div class="story-intro" aria-hidden="true"></div>
+            <ol class="story-steps">
             <li class="story-step is-active" data-t0="3.8" data-t1="10.4" data-name="Inicio">
               <span class="story-num">01</span>
               <h3>Todo el estudio, de un vistazo</h3>
@@ -396,50 +451,10 @@
               <h3>El estudio en cifras, y quién tocó qué</h3>
               <p>Causas por etapa, reportes que se bajan en una planilla y un historial de cada cambio.</p>
             </li>
-          </ol>
+            </ol>
+            <div class="story-outro" aria-hidden="true"></div>
           </div>
-          <div class="story-sticky">
-            <!-- NOTEBOOK 3D (CSS puro, sin imagenes)
-                 .lap-fit ..... caja con el tamano final; el JS la agranda y la
-                                centra durante la apertura (--lap-s, --lap-x)
-                 .lap-scene ... la notebook dibujada a 1000px de ancho y
-                                escalada a la caja (--lap-k)
-                 .lap-body .... giro (--lap-yaw) e inclinacion (--lap-tilt)
-                 .lap-lid ..... la tapa, con bisagra abajo (--lap-lid:
-                                -90deg cerrada, 0 abierta)
-                 .lap-base .... la base: caras de arriba, frente, atras y lados -->
-            <div class="lap-fit">
-              <div class="lap-scene">
-                <div class="lap-body">
-                  <div class="lap-base" aria-hidden="true">
-                    <div class="lap-deck"><i class="lap-keys"></i><i class="lap-pad"></i></div>
-                    <div class="lap-edge lap-edge--front"></div>
-                    <div class="lap-edge lap-edge--back"></div>
-                    <div class="lap-edge lap-edge--left"></div>
-                    <div class="lap-edge lap-edge--right"></div>
-                  </div>
-                  <div class="lap-lid">
-                    <div class="lap-lid-back" aria-hidden="true"></div>
-                    <div class="lap-lid-front">
-                      <div class="lap-screen">
-            <div class="story-frame case-video" data-title="Estudio jurídico" data-kicker="Sistema">
-              <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg"
-                     muted playsinline preload="none"></video>
-              <span class="story-badge" aria-hidden="true"><b id="storyNum">01</b> / 05 · <span id="storyName">Inicio</span></span>
-              <button class="case-video-open" type="button" aria-label="Ver el video completo en grande">
-                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                <span class="case-video-open-txt">Ver completo</span>
-              </button>
-              <div class="story-bar" aria-hidden="true"><i id="storyBar"></i></div>
-            </div>
-                        <i class="lap-glare" aria-hidden="true"></i>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+
         </div>
       </div>
 
@@ -1712,86 +1727,86 @@
     /* -------------------------------------------------------------------------
        12. RECORRIDO CON SCROLL (caso estudio juridico)
 
-       a) APERTURA DE LA NOTEBOOK. Mientras se scrollea el espacio vacio
-          .story-intro, un numero p va de 0 a 1 y mueve las variables CSS de
-          la notebook (ver NOTEBOOK 3D en styles.css):
-            0   -> .28  se da vuelta (de espaldas a de frente), cerrada
-            .28 -> .52  se abre la tapa
-            .46 -> .58  se prende la pantalla
-            .58 -> .84  queda grande y centrada, con el video andando
-            .84 -> 1    (desktop) pasa de grande y centrada a su columna
-          En celular no gira ni se mueve: solo se abre. Si se scrollea para
-          atras, todo vuelve.
+       a) APERTURA. Mientras se scrollea .story-intro, p va de 0 a 1:
+            0   -> .3   se da vuelta (de espaldas a de frente), cerrada
+            .3  -> .55  se abre la tapa
+            .48 -> .6   se prende la pantalla
+            .7  -> 1    (desktop) la camara entra: la notebook se agranda
+                        hasta que la pantalla llena la ventana
+          En .story-outro hace lo contrario: se aleja. En celular no gira ni
+          hace zoom (la pantalla es chica igual): se abre y el texto del paso
+          va debajo. Scrolleando para atras, todo vuelve.
        b) PASOS. El paso que cruza el medio de la pantalla queda activo: el
-          video salta a su tramo (data-t0..data-t1) y lo repite en loop.
-          El video solo corre con la notebook abierta y el bloque en pantalla.
-       Con movimiento reducido: la notebook ya aparece abierta, sin apertura,
-       y el video no arranca solo.
+          video salta a su tramo (data-t0..data-t1) y lo repite en loop. El
+          video corre solo con la notebook abierta y el bloque en pantalla.
+          Los puntitos de la derecha (desktop) llevan a cada paso.
+       Con movimiento reducido: notebook ya abierta, sin zoom, el texto del
+       paso debajo y el video no arranca solo.
     ------------------------------------------------------------------------- */
     (function () {
       const story = document.getElementById('storyEstudio');
       if (!story) return;
       const video = story.querySelector('video');
       const steps = [...story.querySelectorAll('.story-step')];
-      const num = document.getElementById('storyNum');
-      const name = document.getElementById('storyName');
-      const bar = document.getElementById('storyBar');
-      const intro = story.querySelector('.story-intro');
-      const sticky = story.querySelector('.story-sticky');
+      const dots = [...story.querySelectorAll('.story-dot')];
+      const stage = story.querySelector('.story-stage');
       const fit = story.querySelector('.lap-fit');
-      const grid = story.querySelector('.story-grid');
+      const intro = story.querySelector('.story-intro');
+      const outro = story.querySelector('.story-outro');
+      const cap = story.querySelector('.story-caption');
+      const $ = id => document.getElementById(id);
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wide = matchMedia('(min-width: 900px)');
-      let cur = steps[0], inView = false, opened = reduced, raf = 0;
-      let geo = { sIntro: 1, xIntro: 0 };
+      let cur = steps[0], inView = false, opened = reduced, raf = 0, zoomIn = 1;
 
-      /* ---------- a) apertura ---------- */
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const lerp = (a, b, t) => a + (b - a) * t;
 
+      /* ---------- a) apertura y zoom ---------- */
       function measure() {
-        const k = fit.offsetWidth / 1000;
+        const w = fit.offsetWidth, k = w / 1000;
         fit.style.setProperty('--lap-k', k.toFixed(4));
-        story.style.setProperty('--lap-h', (fit.offsetWidth * .674) + 'px');
-        if (wide.matches && !reduced) {
-          const g = grid.getBoundingClientRect(), c = sticky.getBoundingClientRect();
-          /* grande: hasta 90% del ancho de la ventana y 90% del alto libre */
-          geo.sIntro = Math.min(innerWidth * .9 / c.width, (innerHeight - 64) * .9 / (c.width * .674), 2.4);
-          geo.xIntro = innerWidth / 2 - (c.left + c.width / 2);
-        } else {
-          geo = { sIntro: 1, xIntro: 0 };
-        }
+        /* zoom para que la pantalla (960x600 de 1000) llene el alto libre
+           del escenario o el ancho de la ventana, lo que pase primero */
+        const avail = stage.clientHeight - 24;
+        zoomIn = (wide.matches && !reduced) ? Math.min(innerWidth / (960 * k), avail / (600 * k)) : 1;
         update();
       }
 
-      function progress() {
-        if (reduced) return 1;
-        const r = intro.getBoundingClientRect();
-        const top = parseFloat(getComputedStyle(sticky).top) || 0;
-        const start = wide.matches ? top + innerHeight * .35 : top + fit.offsetHeight + innerHeight * .2;
-        return clamp((start - r.top) / (r.height * .85), 0, 1);
+      /* 0 cuando el borde de arriba de el pasa por la linea "start" (px desde
+         arriba de la ventana), 1 cuando termino de pasar */
+      function prog(el, start) {
+        const r = el.getBoundingClientRect();
+        if (!r.height) return 1;
+        return clamp((start - r.top) / r.height, 0, 1);
       }
 
       function update() {
         raf = 0;
-        const p = progress(), d = wide.matches;
-        const yaw = d ? 180 * (1 - ease(seg(p, 0, .28))) : 0;
-        const tilt = lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .66)));
-        const lid = lerp(lerp(-90, 4, ease(seg(p, .28, .52))), 0, ease(seg(p, .55, .66)));
-        const dock = d ? ease(seg(p, .84, 1)) : 1;
+        const d = wide.matches && !reduced;
+        /* arranca cuando el escenario ya esta casi pegado arriba */
+        const top = stage.offsetTop >= 0 ? parseFloat(getComputedStyle(stage).top) || 0 : 0;
+        const p = reduced ? 1 : prog(intro, top + innerHeight * (d ? .2 : .12));
+        const q = reduced ? 0 : prog(outro, innerHeight * .9);
+        const yaw = d ? 180 * (1 - ease(seg(p, 0, .3))) : 0;
+        const tilt = reduced ? 0 : lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .64)));
+        const lid = reduced ? 0 : lerp(lerp(-90, 4, ease(seg(p, .3, .55))), 0, ease(seg(p, .55, .64)));
+        const zin = d ? ease(seg(p, .7, 1)) * (1 - ease(q)) : 0;
+        const s = lerp(1, zoomIn, zin);
+        const k = fit.offsetWidth / 1000;
         fit.style.setProperty('--lap-yaw', yaw.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-tilt', tilt.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-lid', lid.toFixed(2) + 'deg');
-        fit.style.setProperty('--lap-on', seg(p, .46, .58).toFixed(3));
-        /* halo azul detras mientras esta grande y centrada */
-        story.style.setProperty('--lap-glow', (seg(p, .4, .6) * (1 - dock)).toFixed(3));
-        fit.style.setProperty('--lap-s', lerp(geo.sIntro, 1, dock).toFixed(4));
-        fit.style.setProperty('--lap-x', lerp(geo.xIntro, 0, dock).toFixed(1) + 'px');
-        story.style.setProperty('--lap-glow-x', lerp(geo.xIntro, 0, dock).toFixed(1) + 'px');
-        story.classList.toggle('is-docked', p >= 1);
-        story.classList.toggle('is-opening', p > 0 && p < 1);
+        fit.style.setProperty('--lap-on', (reduced ? 1 : seg(p, .48, .6)).toFixed(3));
+        fit.style.setProperty('--lap-s', s.toFixed(4));
+        /* centro de la pantalla (y=320 de 674) al centro del escenario */
+        fit.style.setProperty('--lap-y', (17 * k * s * zin).toFixed(1) + 'px');
+        story.style.setProperty('--lap-glow', (seg(p, .35, .6) * (1 - zin)).toFixed(3));
+        story.style.setProperty('--dots-on', seg(zin, .6, 1).toFixed(3));
+        story.classList.toggle('is-docked', p >= .64);
+        story.classList.toggle('is-inside', zin > .95);
         const nowOpen = p >= .5;
         if (nowOpen !== opened) {
           opened = nowOpen;
@@ -1807,11 +1822,16 @@
       }
 
       function go(step) {
-        if (step === cur && video.getAttribute('src')) return;
+        const changed = step !== cur;
+        if (!changed && video.getAttribute('src')) return;
         cur = step;
+        const i = steps.indexOf(step);
         steps.forEach(s => s.classList.toggle('is-active', s === step));
-        num.textContent = String(steps.indexOf(step) + 1).padStart(2, '0');
-        name.textContent = step.dataset.name;
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === i));
+        $('storyNum').textContent = $('storyCapNum').textContent = String(i + 1).padStart(2, '0');
+        $('storyName').textContent = $('storyCapTitle').textContent = step.querySelector('h3').textContent;
+        $('storyCapText').textContent = step.querySelector('p').textContent;
+        if (changed) { cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap'); }
         if (!video.getAttribute('src')) return;
         video.currentTime = tramo()[0];
         playIfReady();
@@ -1820,10 +1840,10 @@
       video.addEventListener('timeupdate', () => {
         const [a, b] = tramo();
         if (video.currentTime >= b || video.currentTime < a - .5) video.currentTime = a;
-        bar.style.width = clamp((video.currentTime - a) / (b - a), 0, 1) * 100 + '%';
+        $('storyBar').style.width = clamp((video.currentTime - a) / (b - a), 0, 1) * 100 + '%';
       });
 
-      /* carga diferida + apertura solo mientras el bloque esta cerca */
+      /* carga diferida + escuchar el scroll solo mientras el bloque esta cerca */
       new IntersectionObserver(([e]) => {
         inView = e.isIntersecting;
         if (inView) {
@@ -1846,13 +1866,12 @@
       }, { rootMargin: '-45% 0px -45% 0px' });
       steps.forEach(s => io.observe(s));
 
-      /* tocar un paso tambien lo activa (y lo centra) */
-      steps.forEach(s => s.addEventListener('click', () => {
-        s.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-        go(s);
+      /* puntitos: llevan al paso */
+      dots.forEach((d, i) => d.addEventListener('click', () => {
+        steps[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       }));
 
-      new ResizeObserver(measure).observe(grid);
+      new ResizeObserver(measure).observe(stage);
       wide.addEventListener('change', measure);
       measure();
     })();

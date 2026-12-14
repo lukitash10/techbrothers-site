@@ -3100,211 +3100,6 @@ html.vbox-lock body {
 }
 
 /* =========================================
-   RECORRIDO CON SCROLL (caso estudio) — prueba
-   Pasos a la izquierda, video fijo (sticky) a la derecha. En celular el
-   video queda arriba, pegado debajo de la barra, y los pasos pasan por
-   debajo. El paso activo lo marca el JS (bloque 12) con .is-active.
-========================================= */
-.story {
-  margin: 0 0 5.5rem;
-}
-
-.story-head {
-  margin-bottom: 2rem;
-}
-
-.story-kicker {
-  display: inline-block;
-  font-size: .7rem;
-  font-weight: 600;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: .5rem;
-}
-
-.story-title {
-  font-family: var(--f-display);
-  font-weight: 700;
-  font-size: clamp(1.35rem, 3vw, 1.9rem);
-  line-height: 1.15;
-  letter-spacing: -.024em;
-  color: var(--white);
-  max-width: 560px;
-}
-
-.story-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-
-.story-sticky {
-  position: sticky;
-  top: 60px;
-  z-index: 2;
-  order: -1;
-  padding: .75rem 0 1rem;
-  background: var(--bg-2);   /* tapa los pasos que pasan por debajo */
-}
-
-.story-frame {
-  position: relative;
-  border-radius: var(--r-md);
-  overflow: hidden;
-  border: 1px solid rgba(64, 156, 255, .22);
-  background: #05071d;
-  box-shadow: 0 40px 70px -28px rgba(0, 0, 0, .6), 0 0 48px -12px rgba(10, 132, 255, .28);
-}
-
-.story-frame video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.story-badge {
-  position: absolute;
-  z-index: 1;
-  left: 12px;
-  top: 12px;
-  font-size: .7rem;
-  font-weight: 500;
-  color: rgba(245, 245, 247, .85);
-  background: rgba(0, 0, 0, .6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 50px;
-  padding: .25rem .7rem;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.story-badge b {
-  color: var(--neon-mid);
-  font-weight: 700;
-}
-
-.story-bar {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, .08);
-  pointer-events: none;
-}
-
-.story-bar i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--neon);
-  box-shadow: 0 0 10px var(--neon);
-}
-
-.story-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.story-step {
-  padding: 1.6rem 0 1.6rem 1.25rem;
-  min-height: 46vh;
-  border-left: 2px solid var(--line);
-  cursor: pointer;
-  opacity: .38;
-  transition: opacity .45s var(--ease-soft), border-color .45s var(--ease-soft);
-}
-
-.story-step:last-child {
-  min-height: 0;
-  padding-bottom: 2rem;
-}
-
-.story-step.is-active {
-  opacity: 1;
-  border-left-color: var(--neon);
-}
-
-.story-num {
-  display: block;
-  font-size: .7rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-  color: var(--neon-mid);
-  margin-bottom: .45rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.story-step h3 {
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: 1.2rem;
-  line-height: 1.25;
-  letter-spacing: -.016em;
-  color: var(--white);
-  margin-bottom: .5rem;
-}
-
-.story-step p {
-  font-size: .92rem;
-  line-height: 1.62;
-  color: rgba(245, 245, 247, .72);
-  max-width: 42ch;
-}
-
-@media (min-width: 900px) {
-  .story-grid {
-    grid-template-columns: minmax(250px, .6fr) 1.75fr;
-    gap: 3.5rem;
-    align-items: start;
-  }
-
-  .story-sticky {
-    order: 0;
-    top: calc(50vh - 21vw);
-    top: max(84px, calc(50vh - 22vw));
-    padding: 0;
-    background: none;
-  }
-
-  .story-step {
-    min-height: 62vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 2rem 0 2rem 1.5rem;
-  }
-
-  .story-step:first-child {
-    padding-top: 0;
-    justify-content: flex-start;
-    min-height: 52vh;
-  }
-
-  .story-step:last-child {
-    min-height: 52vh;
-    justify-content: flex-start;
-  }
-}
-
-/* En el recorrido el boton no tapa el video: aparece al pasar el mouse */
-@media (hover: hover) and (min-width: 760px) {
-  .story-frame .case-video-open {
-    opacity: 0;
-  }
-
-  .story-frame:hover .case-video-open,
-  .story-frame .case-video-open:focus-visible {
-    opacity: 1;
-  }
-}
-
-
-/* =========================================
    SECCION CLARA (prueba en Proceso)
    Una seccion clara entre las oscuras da ritmo, como hace Apple. Se activa
    con class="section--light" en el <section>; sacandola vuelve a la oscura.
@@ -3354,9 +3149,9 @@ html.vbox-lock body {
      --lap-tilt .. inclinacion, para verla desde arriba (0 = de frente)
      --lap-lid ... tapa (-90deg cerrada, 0 abierta)
      --lap-on .... pantalla (0 apagada, 1 prendida)
-     --lap-s / --lap-x ... agrandada y centrada durante la apertura
+     --lap-s / --lap-y ... zoom para "entrar" a la pantalla (y centrarla)
      --lap-k ..... escala de 1000px al ancho real (la pone el JS)
-   Con .is-docked (abierta y en su lugar) se apagan los transform 3D para
+   Con .is-docked (abierta y de frente) se apagan los transform 3D para
    que el video se vea nitido.
 ========================================= */
 .lap-fit {
@@ -3370,9 +3165,8 @@ html.vbox-lock body {
   position: relative;
   width: 100%;
   aspect-ratio: 1000 / 674;
-  transform: translateX(var(--lap-x)) scale(var(--lap-s));
+  transform: translate(var(--lap-x), var(--lap-y, 0px)) scale(var(--lap-s));
   transform-origin: 50% 50%;
-  will-change: transform;
 }
 
 .lap-scene {
@@ -3560,11 +3354,17 @@ html.vbox-lock body {
   opacity: var(--lap-on);
 }
 
+/* El video del estudio tiene un marco oscuro alrededor de la interfaz (10%
+   a cada lado). Se agranda al 125% y se centra para que la interfaz llene
+   la pantalla de la notebook: la letra se ve un 25% mas grande. */
 .lap-screen .story-frame video {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: contain;
+  position: absolute;
+  left: -12.5%;
+  top: -1.5%;
+  width: 125%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 16 / 9;
 }
 
 /* reflejo del vidrio: fuerte apagada, casi nada prendida */
@@ -3577,7 +3377,7 @@ html.vbox-lock body {
   opacity: calc(1 - var(--lap-on) * .75);
 }
 
-/* abierta y en su lugar: sin 3D, para que el video quede nitido */
+/* abierta y de frente: sin 3D, para que el video quede nitido */
 .story.is-docked .lap-body,
 .story.is-docked .lap-lid {
   transform: none;
@@ -3587,53 +3387,301 @@ html.vbox-lock body {
   perspective: none;
 }
 
-/* la columna del video ya no lleva marco propio: lo pone la notebook */
-.story-sticky .lap-fit {
+
+/* =========================================
+   RECORRIDO CON SCROLL — escenario
+   .story-stage (fijo) y .story-rail (invisible, marca el ritmo) comparten
+   la misma celda de la grilla: el rail le da el alto al bloque y el stage
+   queda pegado arriba mientras se scrollea.
+========================================= */
+.story {
+  margin: 0 0 5rem;
+}
+
+.story-head {
+  margin-bottom: 1rem;
+}
+
+.story-kicker {
+  display: inline-block;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: .5rem;
+}
+
+.story-title {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -.024em;
+  color: var(--white);
+  max-width: 560px;
+}
+
+.story-track {
+  display: grid;
+}
+
+.story-stage,
+.story-rail {
+  grid-area: 1 / 1;
+}
+
+.story-stage {
+  position: sticky;
+  top: 60px;
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1rem 0 1.25rem;
+}
+
+.story-rail {
+  pointer-events: none;
+  opacity: 0;   /* invisible pero presente: marca el ritmo y el lector de pantalla lee los pasos */
+}
+
+.story-intro {
+  height: 55vh;
+}
+
+.story-step {
+  height: 62vh;
+}
+
+.story-outro {
+  height: 30vh;
+}
+
+/* la notebook */
+.story-stage .lap-fit {
+  width: 100%;
+  max-width: 620px;
   filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .55)) drop-shadow(0 0 40px rgba(10, 132, 255, .18));
 }
 
-
-/* Espacio que se scrollea mientras la notebook se abre */
-.story-intro {
-  height: 90vh;
+/* texto del paso activo (en celular, debajo de la notebook) */
+.story-caption {
+  width: 100%;
+  max-width: 620px;
+  min-height: 7.5rem;
+  border-left: 2px solid var(--neon);
+  padding: .1rem 0 .1rem 1rem;
 }
 
+.story-caption .story-num {
+  display: block;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--neon-mid);
+  margin-bottom: .3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-caption strong {
+  display: block;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  letter-spacing: -.014em;
+  color: var(--white);
+  margin-bottom: .35rem;
+}
+
+.story-caption p {
+  font-size: .88rem;
+  line-height: 1.55;
+  color: rgba(245, 245, 247, .72);
+}
+
+.story-caption.is-swap > * {
+  animation: capIn .45s var(--ease-expo) both;
+}
+
+@keyframes capIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* puntitos de los pasos (solo desktop) */
+.story-dots {
+  display: none;
+}
+
+.story-badge {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 12px;
+  font-size: .7rem;
+  font-weight: 500;
+  color: rgba(245, 245, 247, .9);
+  background: rgba(0, 0, 0, .62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50px;
+  padding: .25rem .7rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.story-badge b {
+  color: var(--neon-mid);
+  font-weight: 700;
+}
+
+.story-bar {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, .08);
+  pointer-events: none;
+}
+
+.story-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--neon);
+  box-shadow: 0 0 10px var(--neon);
+}
+
+/* el boton "Ver completo" no tapa el video: aparece al pasar el mouse */
+@media (hover: hover) and (min-width: 760px) {
+  .story-frame .case-video-open {
+    opacity: 0;
+  }
+
+  .story-frame:hover .case-video-open,
+  .story-frame .case-video-open:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* ---------- Desktop: la camara entra a la pantalla ---------- */
 @media (min-width: 900px) {
-  .story-intro {
-    height: 240vh;
+  .story-stage {
+    top: 64px;
+    height: calc(100vh - 64px);
+    justify-content: center;
+    padding: 0;
+    /* a todo el ancho de la ventana (no del contenido), asi la notebook
+       se centra en la pantalla aunque sea mas ancha que la columna */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
   }
 
-  /* la notebook queda centrada en la altura de la ventana */
-  .story-sticky {
-    top: max(84px, calc(50vh - var(--lap-h, 400px) / 2));
+  .story-stage .lap-fit {
+    /* lo mas grande posible sin pasarse del alto libre */
+    width: min(88vw, calc((100vh - 140px) / .674), 1180px);
+    max-width: none;
   }
-}
 
-/* durante la apertura (grande y centrada) va por encima de la columna de
-   los pasos, que en ese tramo esta vacia */
-.story.is-opening .story-sticky {
-  z-index: 5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story-intro {
+  /* adentro de la pantalla el texto lo cuenta el propio video: el
+     recuadro se esconde y quedan el cartel de arriba y los puntitos */
+  .story-caption {
     display: none;
   }
+
+  .story-badge {
+    font-size: .62rem;
+  }
+
+  .story-intro {
+    height: 170vh;
+  }
+
+  .story-step {
+    height: 80vh;
+  }
+
+  .story-outro {
+    height: 70vh;
+  }
+
+  .story-dots {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: var(--dots-on, 0);
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+
+  .story.is-inside .story-dots {
+    pointer-events: auto;
+  }
+
+  .story-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, .55);
+    background: rgba(0, 0, 0, .5);
+    cursor: pointer;
+    padding: 0;
+    transition: background .25s, border-color .25s, transform .3s var(--ease-expo);
+  }
+
+  .story-dot:hover {
+    border-color: #fff;
+  }
+
+  .story-dot.is-active {
+    background: var(--neon);
+    border-color: var(--neon);
+    transform: scale(1.3);
+  }
+
+  .story-dot:focus-visible {
+    outline: 2px solid var(--neon-mid);
+    outline-offset: 3px;
+  }
 }
 
-
-/* Halo detras de la notebook mientras esta grande y centrada (--lap-glow
-   lo mueve el JS de 0 a 1 y vuelve a 0 al acomodarse) */
-.story-sticky::before {
+/* halo azul detras mientras la notebook se abre */
+.story-stage::before {
   content: '';
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 160%;
-  height: 160%;
-  transform: translate(calc(-50% + var(--lap-glow-x, 0px)), -50%);
-  background: radial-gradient(ellipse at center, rgba(10, 132, 255, .32), rgba(10, 132, 255, .08) 40%, transparent 68%);
+  width: 120%;
+  height: 120%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(10, 132, 255, .28), rgba(10, 132, 255, .07) 40%, transparent 66%);
   opacity: var(--lap-glow, 0);
   pointer-events: none;
   z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-intro,
+  .story-outro {
+    height: 0;
+  }
 }
