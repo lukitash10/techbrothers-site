@@ -3445,7 +3445,11 @@ html.vbox-lock body {
 }
 
 .story-step {
-  height: 62vh;
+  /* los pasos ya no se recorren con el scroll: el video (y el chat) avanzan
+     solos. Quedan en el HTML como datos del recorrido y para el lector de
+     pantalla, sin ocupar lugar */
+  height: 0;
+  overflow: hidden;
 }
 
 .story-outro {
@@ -3631,10 +3635,6 @@ html.vbox-lock body {
 
   .story-intro {
     height: 170vh;
-  }
-
-  .story-step {
-    height: 80vh;
   }
 
   .story-outro {
@@ -4256,7 +4256,7 @@ html.vbox-lock body {
 }
 
 .pstory .story-outro {
-  height: 45vh;
+  height: 60vh;
 }
 
 @media (min-width: 900px) {

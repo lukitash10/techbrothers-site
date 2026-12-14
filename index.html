@@ -1839,24 +1839,28 @@
     })();
 
     /* -------------------------------------------------------------------------
-       12. RECORRIDO CON SCROLL (caso estudio juridico)
+       12. RECORRIDO DEL ESTUDIO JURIDICO (notebook 3D)
 
-       a) APERTURA. Mientras se scrollea .story-intro, p va de 0 a 1:
+       a) APERTURA (con el scroll). Mientras se scrollea .story-intro, p va
+          de 0 a 1:
             0   -> .3   se da vuelta (de espaldas a de frente), cerrada
             .3  -> .55  se abre la tapa
             .48 -> .6   se prende la pantalla
             .7  -> 1    (desktop) la camara entra: la notebook se agranda
                         hasta que la pantalla llena la ventana
-          En .story-outro hace lo contrario: se aleja, se apaga la pantalla
-          y se cierra la tapa. En celular no gira ni
-          hace zoom (la pantalla es chica igual): se abre y el texto del paso
-          va debajo. Scrolleando para atras, todo vuelve.
-       b) PASOS. El paso que cruza el medio de la pantalla queda activo: el
-          video salta a su tramo (data-t0..data-t1) y lo repite en loop. El
-          video corre solo con la notebook abierta y el bloque en pantalla.
-          Los puntitos de la derecha (desktop) llevan a cada paso.
-       Con movimiento reducido: notebook ya abierta, sin zoom, el texto del
-       paso debajo y el video no arranca solo.
+          .story-outro es una pausa corta con todo quieto; despues el bloque
+          se va con la pagina como cualquier otro.
+       b) ATENUADO. Mientras la notebook se va de pantalla la pantalla se
+          oscurece un poco (d de 0 a 1). Si se vuelve a subir, se "prende" de
+          nuevo. Scrolleando para atras, todo vuelve.
+       c) VIDEO SOLO. Apenas se abre la tapa el video arranca y recorre los
+          5 tramos (data-t0..data-t1 de cada .story-step) uno detras del
+          otro, en loop. El cartel, el texto y los puntitos siguen al tramo
+          que se esta viendo; los puntitos saltan a un tramo. El video se
+          pausa solo cuando el bloque sale de pantalla o se cierra la tapa,
+          y sigue desde donde estaba al volver.
+       Con movimiento reducido: notebook ya abierta, sin zoom ni atenuado, y
+       el video no arranca solo.
     ------------------------------------------------------------------------- */
     (function () {
       const story = document.getElementById('storyEstudio');
@@ -1867,12 +1871,11 @@
       const stage = story.querySelector('.story-stage');
       const fit = story.querySelector('.lap-fit');
       const intro = story.querySelector('.story-intro');
-      const outro = story.querySelector('.story-outro');
       const cap = story.querySelector('.story-caption');
       const $ = id => document.getElementById(id);
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wide = matchMedia('(min-width: 900px)');
-      let cur = steps[0], inView = false, opened = reduced, raf = 0, zoomIn = 1;
+      let cur = -1, inView = false, opened = reduced, raf = 0, zoomIn = 1;
 
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
@@ -1901,31 +1904,30 @@
       function update() {
         raf = 0;
         const d = wide.matches && !reduced;
-        /* arranca cuando el escenario ya esta casi pegado arriba */
-        const top = stage.offsetTop >= 0 ? parseFloat(getComputedStyle(stage).top) || 0 : 0;
+        const top = parseFloat(getComputedStyle(stage).top) || 0;
         const p = reduced ? 1 : prog(intro, top + innerHeight * (d ? .2 : .12));
-        const q = reduced ? 0 : prog(outro, innerHeight * (d ? .9 : .55));
+        /* b) cuanto se fue el escenario por arriba de donde estaba pegado */
+        const r = stage.getBoundingClientRect();
+        const dim = reduced ? 0 : seg(top - r.top, r.height * .08, r.height * .55);
         const yaw = d ? 180 * (1 - ease(seg(p, 0, .3))) : 0;
-        /* cierre al final (q): se aleja, se apaga la pantalla y baja la tapa */
-        const zout = d ? ease(seg(q, 0, .4)) : 1;
-        const shut = reduced ? 0 : ease(seg(q, d ? .45 : 0, .92));
-        const tilt = reduced ? 0 : lerp(lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .64))), -22, shut);
-        const lid = reduced ? 0 : lerp(lerp(lerp(-90, 4, ease(seg(p, .3, .55))), 0, ease(seg(p, .55, .64))), -90, shut);
-        const zin = d ? ease(seg(p, .7, 1)) * (1 - zout) : 0;
+        const tilt = reduced ? 0 : lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .64)));
+        const lid = reduced ? 0 : lerp(lerp(-90, 4, ease(seg(p, .3, .55))), 0, ease(seg(p, .55, .64)));
+        const zin = d ? ease(seg(p, .7, 1)) : 0;
         const s = lerp(1, zoomIn, zin);
         const k = fit.offsetWidth / 1000;
         fit.style.setProperty('--lap-yaw', yaw.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-tilt', tilt.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-lid', lid.toFixed(2) + 'deg');
-        fit.style.setProperty('--lap-on', (reduced ? 1 : seg(p, .48, .6) * (1 - seg(q, d ? .4 : 0, d ? .55 : .25))).toFixed(3));
+        /* prendida = 1; atenuada baja a .45 (se ve el fondo oscuro detras) */
+        fit.style.setProperty('--lap-on', (reduced ? 1 : seg(p, .48, .6) * (1 - .55 * dim)).toFixed(3));
         fit.style.setProperty('--lap-s', s.toFixed(4));
         /* centro de la pantalla (y=320 de 674) al centro del escenario */
         fit.style.setProperty('--lap-y', (17 * k * s * zin).toFixed(1) + 'px');
-        story.style.setProperty('--lap-glow', (seg(p, .35, .6) * (1 - zin)).toFixed(3));
-        story.style.setProperty('--dots-on', seg(zin, .6, 1).toFixed(3));
-        story.classList.toggle('is-docked', p >= .64 && shut === 0);
-        story.classList.toggle('is-inside', zin > .95);
-        const nowOpen = p >= .5 && q < (d ? .45 : .2);
+        story.style.setProperty('--lap-glow', (seg(p, .35, .6) * (1 - zin) * (1 - dim)).toFixed(3));
+        story.style.setProperty('--dots-on', (seg(zin, .6, 1) * (1 - dim)).toFixed(3));
+        story.classList.toggle('is-docked', p >= .64);
+        story.classList.toggle('is-inside', zin > .95 && dim < .5);
+        const nowOpen = p >= .5;
         if (nowOpen !== opened) {
           opened = nowOpen;
           if (opened) playIfReady(); else video.pause();
@@ -1933,32 +1935,36 @@
       }
       const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
 
-      /* ---------- b) pasos y video ---------- */
-      function tramo() { return [parseFloat(cur.dataset.t0), parseFloat(cur.dataset.t1)]; }
+      /* ---------- c) video que recorre los tramos solo ---------- */
+      const T = steps.map(st => [parseFloat(st.dataset.t0), parseFloat(st.dataset.t1)]);
+
       function playIfReady() {
         if (inView && opened && !reduced && video.getAttribute('src')) video.play().catch(() => {});
       }
 
-      function go(step) {
-        const changed = step !== cur;
-        if (!changed && video.getAttribute('src')) return;
-        cur = step;
-        const i = steps.indexOf(step);
-        steps.forEach(s => s.classList.toggle('is-active', s === step));
-        dots.forEach((d, j) => d.classList.toggle('is-active', j === i));
-        $('storyNum').textContent = $('storyCapNum').textContent = String(i + 1).padStart(2, '0');
-        $('storyName').textContent = $('storyCapTitle').textContent = step.querySelector('h3').textContent;
-        $('storyCapText').textContent = step.querySelector('p').textContent;
-        if (changed) { cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap'); }
-        if (!video.getAttribute('src')) return;
-        video.currentTime = tramo()[0];
-        playIfReady();
+      /* muestra el tramo i (cartel, texto, puntitos); con seek=true el
+         video salta a su principio */
+      function show(i, seek) {
+        if (i !== cur) {
+          const step = steps[i];
+          steps.forEach((s, j) => s.classList.toggle('is-active', j === i));
+          dots.forEach((d, j) => d.classList.toggle('is-active', j === i));
+          $('storyNum').textContent = $('storyCapNum').textContent = String(i + 1).padStart(2, '0');
+          $('storyName').textContent = $('storyCapTitle').textContent = step.querySelector('h3').textContent;
+          $('storyCapText').textContent = step.querySelector('p').textContent;
+          if (cur !== -1) { cap.classList.remove('is-swap'); void cap.offsetWidth; cap.classList.add('is-swap'); }
+          cur = i;
+        }
+        if (seek && video.getAttribute('src')) video.currentTime = T[i][0];
       }
 
       video.addEventListener('timeupdate', () => {
-        const [a, b] = tramo();
-        if (video.currentTime >= b || video.currentTime < a - .5) video.currentTime = a;
-        $('storyBar').style.width = clamp((video.currentTime - a) / (b - a), 0, 1) * 100 + '%';
+        const [a, b] = T[cur];
+        const t = video.currentTime;
+        /* termino el tramo: al siguiente (despues del 5 vuelve al 1) */
+        if (t >= b) { show((cur + 1) % T.length, true); return; }
+        if (t < a - .5) { video.currentTime = a; return; }
+        $('storyBar').style.width = clamp((t - a) / (b - a), 0, 1) * 100 + '%';
       });
 
       /* carga diferida + escuchar el scroll solo mientras el bloque esta cerca */
@@ -1969,44 +1975,43 @@
           if (!video.getAttribute('src')) {
             video.preload = 'auto';   /* con preload="none" no cargaria nunca sin un play() */
             video.src = video.dataset.src;
-            video.addEventListener('loadedmetadata', () => { video.currentTime = tramo()[0]; playIfReady(); }, { once: true });
+            video.addEventListener('loadedmetadata', () => { show(cur, true); playIfReady(); }, { once: true });
           } else playIfReady();
           update();
         } else {
           removeEventListener('scroll', onScroll);
           video.pause();
         }
-      }, { rootMargin: '300px 0px' }).observe(story);
+      }, { rootMargin: '0px' }).observe(story);
 
-      /* paso activo = el que cruza la franja del medio de la pantalla */
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => { if (e.isIntersecting) go(e.target); });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      steps.forEach(s => io.observe(s));
+      /* puntitos: saltan a ese tramo */
+      dots.forEach((d, i) => d.addEventListener('click', () => { show(i, true); playIfReady(); }));
 
-      /* puntitos: llevan al paso */
-      dots.forEach((d, i) => d.addEventListener('click', () => {
-        steps[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-      }));
-
+      show(0, false);
       new ResizeObserver(measure).observe(stage);
       wide.addEventListener('change', measure);
       measure();
     })();
 
     /* -------------------------------------------------------------------------
-       13. RECORRIDO DEL CHATBOT (perfumeria)
-       a) GIRO. Mientras se scrollea .story-intro (p de 0 a 1), el celular
-          llega de costado y algo inclinado, gira de frente y se prende.
-          En .story-outro (q) se apaga y se va girando. Scrolleando para
-          atras, todo vuelve.
-       b) CONVERSACION. CHAT es la conversacion REAL de la grabacion, tal
-          cual (incluidas las faltas de tipeo del cliente). Cada mensaje dice
-          en que paso aparece. Al avanzar un paso llegan sus mensajes, con
-          "escribiendo..." antes de cada respuesta del bot; al volver para
-          atras se sacan.
-       Con movimiento reducido: celular de frente y los mensajes aparecen
-       sin animacion.
+       13. RECORRIDO DEL CHATBOT (perfumeria, celular 3D)
+       a) GIRO (con el scroll). Mientras se scrollea .story-intro (p de 0 a
+          1), el celular llega de costado y algo inclinado, gira de frente y
+          se prende. .story-outro es una pausa corta; despues el bloque se va
+          con la pagina.
+       b) ATENUADO. Mientras el celular se va de pantalla, la pantalla se
+          oscurece un poco; si se vuelve a subir, se "prende" de nuevo.
+       c) CHAT SOLO. Con la pantalla prendida la conversacion se escribe
+          sola, mensaje por mensaje, con "escribiendo..." antes de cada
+          respuesta del bot. Al terminar espera unos segundos y empieza de
+          nuevo. El texto de la izquierda y los puntitos siguen al paso del
+          ultimo mensaje; los puntitos saltan a un paso. Se pausa cuando el
+          bloque sale de pantalla y sigue desde donde estaba al volver.
+          CHAT es la conversacion REAL de la grabacion, tal cual (incluidas
+          las faltas de tipeo del cliente). Cada mensaje dice a que paso
+          pertenece.
+       Con movimiento reducido: celular de frente, conversacion completa y
+       quieta.
     ------------------------------------------------------------------------- */
     (function () {
       const story = document.getElementById('storyBot');
@@ -2014,7 +2019,6 @@
       const fit = story.querySelector('.ph-fit');
       const stage = story.querySelector('.pstory-stage');
       const intro = story.querySelector('.story-intro');
-      const outro = story.querySelector('.story-outro');
       const steps = [...story.querySelectorAll('.story-step')];
       const dots = [...story.querySelectorAll('.pstory-dot')];
       const body = document.getElementById('botChat');
@@ -2040,67 +2044,76 @@
         [5, 'bot', '¡Dale! Ya te preparo todo. Te va a llegar un mensaje con los detalles del envío y el pago. ¡Gracias por tu compra! 😉', '19:13']
       ];
       const TICK = '<svg viewBox="0 0 18 11"><path d="M1 5.8 4.3 9 10.4 2"/><path d="M7.4 5.8 10.6 9 16.8 2"/></svg>';
-      let shown = 0, queue = [], timer = 0, curStep = 0;
+      const HOLD = 6000;   /* pausa con la conversacion completa antes de reiniciar */
+      let shown = 0, timer = 0, playing = false, inView = false, on = false, curStep = 0;
 
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
       const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       const lerp = (a, b, t) => a + (b - a) * t;
 
-      /* ---------- b) conversacion ---------- */
+      /* ---------- c) conversacion ---------- */
       function bubble(m) {
         const el = document.createElement('div');
         el.className = 'pm pm-' + m[1];
-        el.dataset.i = CHAT.indexOf(m);
         el.innerHTML = m[2] + '<time>' + m[3] + (m[1] === 'me' ? TICK : '') + '</time>';
         if (reduced) el.style.animation = 'none';
         return el;
       }
 
-      function setTo(n, animate) {
-        clearTimeout(timer); queue = [];
-        body.querySelector('.pm-typing')?.remove();
-        state.textContent = 'en línea';
-        /* para atras: sacar lo que sobra */
-        [...body.querySelectorAll('.pm')].forEach(el => { if (+el.dataset.i >= n) el.remove(); });
-        shown = Math.min(shown, n);
-        if (!animate || reduced) {
-          for (; shown < n; shown++) body.appendChild(bubble(CHAT[shown]));
-          return;
-        }
-        for (let i = shown; i < n; i++) queue.push(CHAT[i]);
-        next();
+      /* texto de la izquierda + puntitos del paso i (1 a 5) */
+      function caption(i) {
+        if (i === curStep) return;
+        const step = steps[i - 1];
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === i - 1));
+        $('botNum').textContent = String(i).padStart(2, '0');
+        $('botTitle').textContent = step.querySelector('h3').textContent;
+        $('botText').textContent = step.querySelector('p').textContent;
+        if (curStep) { textBox.classList.remove('is-swap'); void textBox.offsetWidth; textBox.classList.add('is-swap'); }
+        curStep = i;
       }
 
-      function next() {
-        const m = queue.shift();
-        if (!m) { state.textContent = 'en línea'; return; }
+      function stopTyping() {
+        body.querySelector('.pm-typing')?.remove();
+        state.textContent = 'en línea';
+      }
+
+      /* deja en pantalla exactamente los primeros n mensajes, sin animar */
+      function renderTo(n) {
+        stopTyping();
+        body.querySelectorAll('.pm').forEach(el => el.remove());
+        for (shown = 0; shown < n; shown++) {
+          const el = bubble(CHAT[shown]); el.style.animation = 'none'; body.appendChild(el);
+        }
+      }
+
+      function tick() {
+        if (!playing) return;
+        if (shown >= CHAT.length) {
+          timer = setTimeout(() => { renderTo(0); caption(1); timer = setTimeout(tick, 700); }, HOLD);
+          return;
+        }
+        const m = CHAT[shown];
+        const add = () => {
+          body.appendChild(bubble(m)); shown++; caption(m[0]);
+          /* tiempo para leerlo antes del siguiente */
+          timer = setTimeout(tick, m[1] === 'bot' ? Math.min(1300 + m[2].length * 16, 3200) : 650);
+        };
         if (m[1] === 'bot') {
           const t = document.createElement('div');
           t.className = 'pm-typing'; t.innerHTML = '<i></i><i></i><i></i>';
           body.appendChild(t); state.textContent = 'escribiendo…';
-          timer = setTimeout(() => { t.remove(); state.textContent = 'en línea'; body.appendChild(bubble(m)); shown++; timer = setTimeout(next, 450); }, 750);
-        } else {
-          body.appendChild(bubble(m)); shown++;
-          timer = setTimeout(next, 380);
-        }
+          timer = setTimeout(() => { stopTyping(); add(); }, 1000);
+        } else add();
       }
 
-      function go(i) {
-        if (i === curStep) return;
-        curStep = i;
-        const step = steps[i - 1];
-        dots.forEach((d, j) => d.classList.toggle('is-active', j === i - 1));
-        if (step) {
-          $('botNum').textContent = String(i).padStart(2, '0');
-          $('botTitle').textContent = step.querySelector('h3').textContent;
-          $('botText').textContent = step.querySelector('p').textContent;
-          textBox.classList.remove('is-swap'); void textBox.offsetWidth; textBox.classList.add('is-swap');
-        }
-        setTo(CHAT.filter(m => m[0] <= i).length, true);
+      function syncPlay() {
+        const want = inView && on && !reduced;
+        if (want && !playing) { playing = true; timer = setTimeout(tick, 500); }
+        else if (!want && playing) { playing = false; clearTimeout(timer); stopTyping(); }
       }
 
-      /* ---------- a) giro ---------- */
+      /* ---------- a) giro y b) atenuado ---------- */
       function prog(el, start) {
         const r = el.getBoundingClientRect();
         if (!r.height) return 1;
@@ -2112,16 +2125,22 @@
         raf = 0;
         const top = parseFloat(getComputedStyle(stage).top) || 0;
         const d = wide.matches;
-        const p = reduced ? 1 : prog(intro, top + innerHeight * (d ? .25 : .15));
-        const q = reduced ? 0 : prog(outro, innerHeight * (d ? .9 : .55));
-        const a = ease(seg(p, 0, .7)), z = ease(seg(q, .15, 1));
-        fit.style.setProperty('--ph-yaw', (lerp(-105, 0, a) + 75 * z).toFixed(2) + 'deg');
-        fit.style.setProperty('--ph-tilt', (lerp(20, 0, a) + 16 * z).toFixed(2) + 'deg');
-        fit.style.setProperty('--ph-roll', (lerp(-12, 0, a) + 6 * z).toFixed(2) + 'deg');
-        fit.style.setProperty('--ph-y', (lerp(160, 0, a) + 90 * z).toFixed(1) + 'px');
-        fit.style.setProperty('--ph-on', (seg(p, .55, .75) * (1 - seg(q, 0, .3))).toFixed(3));
-        story.style.setProperty('--copy-on', (seg(p, .6, .85) * (1 - seg(q, 0, .3))).toFixed(3));
-        story.classList.toggle('is-flat', p >= .7 && q === 0);
+        const r = stage.getBoundingClientRect();
+        /* desktop: gira con el celular ya pegado arriba. Celular: el escenario
+           ocupa casi toda la pantalla, asi que gira mientras sube a su lugar */
+        const p = reduced ? 1 : d ? prog(intro, top + innerHeight * .25)
+                                  : clamp((innerHeight * .95 - r.top) / (innerHeight * .95 - top), 0, 1);
+        const dim = reduced ? 0 : seg(top - r.top, r.height * .08, r.height * .55);
+        const a = ease(seg(p, 0, .7));
+        fit.style.setProperty('--ph-yaw', lerp(-105, 0, a).toFixed(2) + 'deg');
+        fit.style.setProperty('--ph-tilt', lerp(20, 0, a).toFixed(2) + 'deg');
+        fit.style.setProperty('--ph-roll', lerp(-12, 0, a).toFixed(2) + 'deg');
+        fit.style.setProperty('--ph-y', lerp(160, 0, a).toFixed(1) + 'px');
+        fit.style.setProperty('--ph-on', (seg(p, .55, .75) * (1 - .55 * dim)).toFixed(3));
+        story.style.setProperty('--copy-on', (seg(p, .6, .85) * (1 - .5 * dim)).toFixed(3));
+        story.classList.toggle('is-flat', p >= .7);
+        const nowOn = p >= .72;
+        if (nowOn !== on) { on = nowOn; syncPlay(); }
       }
       const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
 
@@ -2130,27 +2149,25 @@
         update();
       }
 
-      /* escuchar el scroll solo mientras el bloque esta cerca */
+      /* escuchar el scroll solo mientras el bloque esta en pantalla */
       new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { addEventListener('scroll', onScroll, { passive: true }); update(); }
+        inView = e.isIntersecting;
+        if (inView) { addEventListener('scroll', onScroll, { passive: true }); update(); }
         else removeEventListener('scroll', onScroll);
-      }, { rootMargin: '300px 0px' }).observe(story);
+        syncPlay();
+      }).observe(story);
 
-      /* paso activo = el que cruza la franja del medio. Antes del primero
-         (todavia en la apertura) el chat esta vacio */
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => { if (e.isIntersecting) go(steps.indexOf(e.target) + 1); });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      steps.forEach(s => io.observe(s));
-      new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) go(0);
-      }, { rootMargin: '-45% 0px -45% 0px' }).observe(intro);
-
+      /* puntitos: la conversacion salta al principio de ese paso y sigue */
       dots.forEach((dot, i) => dot.addEventListener('click', () => {
-        steps[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        clearTimeout(timer);
+        renderTo(CHAT.filter(m => m[0] < i + 1).length);
+        caption(i + 1);
+        if (reduced) renderTo(CHAT.filter(m => m[0] <= i + 1).length);
+        else if (playing) timer = setTimeout(tick, 300);
       }));
 
-      if (reduced) go(1);
+      caption(1);
+      if (reduced) renderTo(CHAT.length);
       new ResizeObserver(measure).observe(stage);
       wide.addEventListener('change', measure);
       measure();
