@@ -459,6 +459,11 @@ body::before {
   animation: fadeUp .9s .48s var(--ease-expo) both;
 }
 
+/* sin bajada (.hero-sub se saco): los botones van directo bajo el titulo */
+.hero-h1 + .hero-ctas {
+  margin-top: 2.25rem;
+}
+
 .hero-ctas {
   position: relative;
   z-index: 1;
@@ -3092,7 +3097,7 @@ html.vbox-lock body {
 }
 
 /* =========================================
-   SECCION CLARA (prueba en Proceso)
+   SECCION CLARA (Servicios y Proceso)
    Una seccion clara entre las oscuras da ritmo, como hace Apple. Se activa
    con class="section--light" en el <section>; sacandola vuelve a la oscura.
    En claro el azul de texto pasa a #0066cc: el #409cff no llega a AA
@@ -3131,6 +3136,54 @@ html.vbox-lock body {
   opacity: .35;
 }
 
+
+/* dos secciones claras seguidas (Servicios + Proceso) se leen como un solo
+   tramo: la segunda no repite todo el aire de arriba */
+.section--light + .section--light {
+  padding-top: 2rem;
+}
+
+@media (min-width: 768px) {
+  .section--light + .section--light {
+    padding-top: 3rem;
+  }
+}
+
+/* tarjetas de servicio en claro: blancas sobre el gris, como en Apple */
+.section--light .service-card {
+  background: #fff;
+  border-color: rgba(0, 0, 0, .06);
+  backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px -14px rgba(0, 0, 0, .14);
+}
+
+.section--light .service-card:hover {
+  border-color: rgba(0, 113, 227, .25);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .04), 0 24px 50px -18px rgba(0, 113, 227, .28);
+}
+
+.section--light .service-card::after {
+  background: radial-gradient(circle 200px at var(--mx, -999px) var(--my, -999px), rgba(0, 113, 227, .07), transparent 70%);
+}
+
+.section--light .service-icon {
+  color: #0066cc;
+  background: rgba(0, 113, 227, .08);
+  border-color: rgba(0, 113, 227, .16);
+}
+
+.section--light .service-card:hover .service-icon {
+  background: rgba(0, 113, 227, .13);
+  box-shadow: 0 6px 16px rgba(0, 113, 227, .18);
+}
+
+.section--light .service-card-tag {
+  color: #0066cc;
+}
+
+.section--light .service-card:hover .service-card-tag {
+  color: #004f9e;
+}
 
 /* =========================================
    NOTEBOOK 3D DEL RECORRIDO
