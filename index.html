@@ -99,6 +99,7 @@
       .reveal ...................... elementos que entran al hacer scroll
       .hero-circuit .cta-circuit ... canvas de particulas (hero y franja final)
       #storyEstudio .story-step .... recorrido con scroll del caso estudio (bloque 12)
+      .story-intro .lap-fit ........ apertura de la notebook 3D del recorrido (bloque 12)
       #calc #calcHoras #calcCta .... calculadora de tiempo de la franja final (bloque 11)
 
   ACCESIBILIDAD
@@ -366,6 +367,9 @@
           <h3 class="story-title">El sistema del estudio jurídico, paso a paso</h3>
         </div>
         <div class="story-grid">
+          <div class="story-left">
+          <!-- espacio que se scrollea mientras la notebook se da vuelta y se abre -->
+          <div class="story-intro" aria-hidden="true"></div>
           <ol class="story-steps">
             <li class="story-step is-active" data-t0="3.8" data-t1="10.4" data-name="Inicio">
               <span class="story-num">01</span>
@@ -393,7 +397,31 @@
               <p>Causas por etapa, reportes que se bajan en una planilla y un historial de cada cambio.</p>
             </li>
           </ol>
+          </div>
           <div class="story-sticky">
+            <!-- NOTEBOOK 3D (CSS puro, sin imagenes)
+                 .lap-fit ..... caja con el tamano final; el JS la agranda y la
+                                centra durante la apertura (--lap-s, --lap-x)
+                 .lap-scene ... la notebook dibujada a 1000px de ancho y
+                                escalada a la caja (--lap-k)
+                 .lap-body .... giro (--lap-yaw) e inclinacion (--lap-tilt)
+                 .lap-lid ..... la tapa, con bisagra abajo (--lap-lid:
+                                -90deg cerrada, 0 abierta)
+                 .lap-base .... la base: caras de arriba, frente, atras y lados -->
+            <div class="lap-fit">
+              <div class="lap-scene">
+                <div class="lap-body">
+                  <div class="lap-base" aria-hidden="true">
+                    <div class="lap-deck"><i class="lap-keys"></i><i class="lap-pad"></i></div>
+                    <div class="lap-edge lap-edge--front"></div>
+                    <div class="lap-edge lap-edge--back"></div>
+                    <div class="lap-edge lap-edge--left"></div>
+                    <div class="lap-edge lap-edge--right"></div>
+                  </div>
+                  <div class="lap-lid">
+                    <div class="lap-lid-back" aria-hidden="true"></div>
+                    <div class="lap-lid-front">
+                      <div class="lap-screen">
             <div class="story-frame case-video" data-title="Estudio jurídico" data-kicker="Sistema">
               <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg"
                      muted playsinline preload="none"></video>
@@ -403,6 +431,13 @@
                 <span class="case-video-open-txt">Ver completo</span>
               </button>
               <div class="story-bar" aria-hidden="true"><i id="storyBar"></i></div>
+            </div>
+                        <i class="lap-glare" aria-hidden="true"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1676,11 +1711,21 @@
 
     /* -------------------------------------------------------------------------
        12. RECORRIDO CON SCROLL (caso estudio juridico)
-       El paso que cruza el medio de la pantalla queda activo: el video salta
-       a su tramo (data-t0..data-t1) y lo repite en loop. La barrita de abajo
-       del video muestra cuanto del tramo va. El video se carga recien cuando
-       el bloque esta por entrar en pantalla.
-       Con movimiento reducido: salta al tramo pero no reproduce solo.
+
+       a) APERTURA DE LA NOTEBOOK. Mientras se scrollea el espacio vacio
+          .story-intro, un numero p va de 0 a 1 y mueve las variables CSS de
+          la notebook (ver NOTEBOOK 3D en styles.css):
+            0   -> .38  se da vuelta (de espaldas a de frente), cerrada
+            .38 -> .72  se abre la tapa
+            .62 -> .78  se prende la pantalla
+            .80 -> 1    (desktop) pasa de grande y centrada a su columna
+          En celular no gira ni se mueve: solo se abre. Si se scrollea para
+          atras, todo vuelve.
+       b) PASOS. El paso que cruza el medio de la pantalla queda activo: el
+          video salta a su tramo (data-t0..data-t1) y lo repite en loop.
+          El video solo corre con la notebook abierta y el bloque en pantalla.
+       Con movimiento reducido: la notebook ya aparece abierta, sin apertura,
+       y el video no arranca solo.
     ------------------------------------------------------------------------- */
     (function () {
       const story = document.getElementById('storyEstudio');
@@ -1690,10 +1735,71 @@
       const num = document.getElementById('storyNum');
       const name = document.getElementById('storyName');
       const bar = document.getElementById('storyBar');
+      const intro = story.querySelector('.story-intro');
+      const sticky = story.querySelector('.story-sticky');
+      const fit = story.querySelector('.lap-fit');
+      const grid = story.querySelector('.story-grid');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let cur = steps[0], inView = false;
+      const wide = matchMedia('(min-width: 900px)');
+      let cur = steps[0], inView = false, opened = reduced, raf = 0;
+      let geo = { sIntro: 1, xIntro: 0 };
 
-      function seg() { return [parseFloat(cur.dataset.t0), parseFloat(cur.dataset.t1)]; }
+      /* ---------- a) apertura ---------- */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      function measure() {
+        const k = fit.offsetWidth / 1000;
+        fit.style.setProperty('--lap-k', k.toFixed(4));
+        story.style.setProperty('--lap-h', (fit.offsetWidth * .674) + 'px');
+        if (wide.matches && !reduced) {
+          const g = grid.getBoundingClientRect(), c = sticky.getBoundingClientRect();
+          geo.sIntro = Math.min(g.width * .78 / c.width, innerHeight * .7 / (c.width * .674), 1.7);
+          geo.xIntro = (g.left + g.width / 2) - (c.left + c.width / 2);
+        } else {
+          geo = { sIntro: 1, xIntro: 0 };
+        }
+        update();
+      }
+
+      function progress() {
+        if (reduced) return 1;
+        const r = intro.getBoundingClientRect();
+        const top = parseFloat(getComputedStyle(sticky).top) || 0;
+        const start = wide.matches ? top + innerHeight * .35 : top + fit.offsetHeight + innerHeight * .2;
+        return clamp((start - r.top) / (r.height * .85), 0, 1);
+      }
+
+      function update() {
+        raf = 0;
+        const p = progress(), d = wide.matches;
+        const yaw = d ? 180 * (1 - ease(seg(p, 0, .38))) : 0;
+        const tilt = lerp(lerp(-28, -10, ease(seg(p, .3, .7))), 0, ease(seg(p, .8, 1)));
+        const lid = lerp(lerp(-90, 6, ease(seg(p, .38, .72))), 0, ease(seg(p, .85, 1)));
+        const dock = ease(seg(p, .8, 1));
+        fit.style.setProperty('--lap-yaw', yaw.toFixed(2) + 'deg');
+        fit.style.setProperty('--lap-tilt', tilt.toFixed(2) + 'deg');
+        fit.style.setProperty('--lap-lid', lid.toFixed(2) + 'deg');
+        fit.style.setProperty('--lap-on', seg(p, .62, .78).toFixed(3));
+        fit.style.setProperty('--lap-s', lerp(geo.sIntro, 1, dock).toFixed(4));
+        fit.style.setProperty('--lap-x', lerp(geo.xIntro, 0, dock).toFixed(1) + 'px');
+        story.classList.toggle('is-docked', p >= 1);
+        story.classList.toggle('is-opening', p > 0 && p < 1);
+        const nowOpen = p >= .65;
+        if (nowOpen !== opened) {
+          opened = nowOpen;
+          if (opened) playIfReady(); else video.pause();
+        }
+      }
+      const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+
+      /* ---------- b) pasos y video ---------- */
+      function tramo() { return [parseFloat(cur.dataset.t0), parseFloat(cur.dataset.t1)]; }
+      function playIfReady() {
+        if (inView && opened && !reduced && video.getAttribute('src')) video.play().catch(() => {});
+      }
 
       function go(step) {
         if (step === cur && video.getAttribute('src')) return;
@@ -1702,28 +1808,31 @@
         num.textContent = String(steps.indexOf(step) + 1).padStart(2, '0');
         name.textContent = step.dataset.name;
         if (!video.getAttribute('src')) return;
-        video.currentTime = seg()[0];
-        if (inView && !reduced) video.play().catch(() => {});
+        video.currentTime = tramo()[0];
+        playIfReady();
       }
 
       video.addEventListener('timeupdate', () => {
-        const [a, b] = seg();
+        const [a, b] = tramo();
         if (video.currentTime >= b || video.currentTime < a - .5) video.currentTime = a;
-        bar.style.width = Math.max(0, Math.min(1, (video.currentTime - a) / (b - a))) * 100 + '%';
+        bar.style.width = clamp((video.currentTime - a) / (b - a), 0, 1) * 100 + '%';
       });
 
-      /* carga diferida + pausa fuera de pantalla */
+      /* carga diferida + apertura solo mientras el bloque esta cerca */
       new IntersectionObserver(([e]) => {
         inView = e.isIntersecting;
-        if (inView && !video.getAttribute('src')) {
-          video.preload = 'auto';   /* con preload="none" no cargaria nunca sin un play() */
-          video.src = video.dataset.src;
-          video.addEventListener('loadedmetadata', () => {
-            video.currentTime = seg()[0];
-            if (inView && !reduced) video.play().catch(() => {});
-          }, { once: true });
-        } else if (inView && !reduced) video.play().catch(() => {});
-        else if (!inView) video.pause();
+        if (inView) {
+          addEventListener('scroll', onScroll, { passive: true });
+          if (!video.getAttribute('src')) {
+            video.preload = 'auto';   /* con preload="none" no cargaria nunca sin un play() */
+            video.src = video.dataset.src;
+            video.addEventListener('loadedmetadata', () => { video.currentTime = tramo()[0]; playIfReady(); }, { once: true });
+          } else playIfReady();
+          update();
+        } else {
+          removeEventListener('scroll', onScroll);
+          video.pause();
+        }
       }, { rootMargin: '300px 0px' }).observe(story);
 
       /* paso activo = el que cruza la franja del medio de la pantalla */
@@ -1737,6 +1846,10 @@
         s.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
         go(s);
       }));
+
+      new ResizeObserver(measure).observe(grid);
+      wide.addEventListener('change', measure);
+      measure();
     })();
   </script>
 </body>

@@ -3343,3 +3343,280 @@ html.vbox-lock body {
   background: linear-gradient(to right, #0071e3, transparent);
   opacity: .35;
 }
+
+
+/* =========================================
+   NOTEBOOK 3D DEL RECORRIDO
+   Dibujada en CSS a 1000px de ancho (tapa 1000x640, pantalla 960x600 =
+   16:10, base de 500px de profundidad) y escalada al tamano de la caja.
+   El JS (bloque 12) mueve estas variables con el scroll:
+     --lap-yaw ... giro horizontal (180deg = de espaldas, 0 = de frente)
+     --lap-tilt .. inclinacion, para verla desde arriba (0 = de frente)
+     --lap-lid ... tapa (-90deg cerrada, 0 abierta)
+     --lap-on .... pantalla (0 apagada, 1 prendida)
+     --lap-s / --lap-x ... agrandada y centrada durante la apertura
+     --lap-k ..... escala de 1000px al ancho real (la pone el JS)
+   Con .is-docked (abierta y en su lugar) se apagan los transform 3D para
+   que el video se vea nitido.
+========================================= */
+.lap-fit {
+  --lap-yaw: 0deg;
+  --lap-tilt: 0deg;
+  --lap-lid: 0deg;
+  --lap-on: 1;
+  --lap-s: 1;
+  --lap-x: 0px;
+  --lap-k: .68;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 674;
+  transform: translateX(var(--lap-x)) scale(var(--lap-s));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.lap-scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 674px;
+  transform: scale(var(--lap-k));
+  transform-origin: 0 0;
+  perspective: 4000px;
+  perspective-origin: 50% 640px;
+}
+
+.lap-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 500px 652px 250px;
+  transform: rotateX(var(--lap-tilt)) rotateY(var(--lap-yaw));
+}
+
+.lap-base {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.lap-base > *,
+.lap-lid > * {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* cara de arriba (teclado), acostada hacia el que mira */
+.lap-deck {
+  position: absolute;
+  left: 0;
+  top: 652px;
+  width: 1000px;
+  height: 500px;
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  border-radius: 0 0 26px 26px;
+  background: linear-gradient(#2b2c31, #222327 60%, #1d1e22);
+}
+
+.lap-keys {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  top: 34px;
+  height: 250px;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 58px, #2b2c31 58px 64px),
+    repeating-linear-gradient(0deg, transparent 0 44px, #2b2c31 44px 50px),
+    #141418;
+}
+
+.lap-pad {
+  position: absolute;
+  left: 50%;
+  top: 304px;
+  width: 340px;
+  height: 170px;
+  margin-left: -170px;
+  border-radius: 14px;
+  background: #26272c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+.lap-edge {
+  position: absolute;
+  top: 652px;
+  height: 22px;
+  background: linear-gradient(#3a3b41, #1a1b1e);
+}
+
+.lap-edge--front {
+  left: 0;
+  width: 1000px;
+  transform: translateZ(500px);
+  border-radius: 0 0 22px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+/* hendidura para abrir la tapa */
+.lap-edge--front::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 150px;
+  height: 8px;
+  margin-left: -75px;
+  border-radius: 0 0 8px 8px;
+  background: #141518;
+}
+
+.lap-edge--back {
+  left: 0;
+  width: 1000px;
+  transform: rotateY(180deg);
+  border-radius: 0 0 22px 22px;
+}
+
+.lap-edge--left {
+  left: 0;
+  width: 500px;
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+}
+
+.lap-edge--right {
+  left: 500px;
+  width: 500px;
+  transform-origin: 100% 50%;
+  transform: rotateY(90deg);
+}
+
+/* la tapa: bisagra en el borde de abajo */
+.lap-lid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 640px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  transform: rotateX(var(--lap-lid));
+}
+
+.lap-lid-front,
+.lap-lid-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+}
+
+.lap-lid-front {
+  transform: translateZ(5px);
+  background: #0b0b0d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  padding: 20px;
+}
+
+/* camara */
+.lap-lid-front::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #24242a;
+}
+
+.lap-lid-back {
+  transform: translateZ(-5px) rotateY(180deg);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(10, 132, 255, .9) 0 9px, rgba(10, 132, 255, .25) 10px, transparent 34px),
+    linear-gradient(155deg, #45464d, #2a2b30 42%, #1c1d21);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 2px 0 rgba(255, 255, 255, .12);
+}
+
+.lap-screen {
+  position: relative;
+  width: 960px;
+  height: 600px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #020204;
+}
+
+.lap-screen .story-frame {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #05071d;
+  opacity: var(--lap-on);
+}
+
+.lap-screen .story-frame video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* reflejo del vidrio: fuerte apagada, casi nada prendida */
+.lap-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .03) 34%, transparent 35%);
+  opacity: calc(1 - var(--lap-on) * .75);
+}
+
+/* abierta y en su lugar: sin 3D, para que el video quede nitido */
+.story.is-docked .lap-body,
+.story.is-docked .lap-lid {
+  transform: none;
+}
+
+.story.is-docked .lap-scene {
+  perspective: none;
+}
+
+/* la columna del video ya no lleva marco propio: lo pone la notebook */
+.story-sticky .lap-fit {
+  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .55)) drop-shadow(0 0 40px rgba(10, 132, 255, .18));
+}
+
+
+/* Espacio que se scrollea mientras la notebook se abre */
+.story-intro {
+  height: 90vh;
+}
+
+@media (min-width: 900px) {
+  .story-intro {
+    height: 170vh;
+  }
+
+  /* la notebook queda centrada en la altura de la ventana */
+  .story-sticky {
+    top: max(84px, calc(50vh - var(--lap-h, 400px) / 2));
+  }
+}
+
+/* durante la apertura (grande y centrada) va por encima de la columna de
+   los pasos, que en ese tramo esta vacia */
+.story.is-opening .story-sticky {
+  z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-intro {
+    display: none;
+  }
+}
