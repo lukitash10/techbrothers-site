@@ -3457,7 +3457,7 @@ html.vbox-lock body {
 }
 
 .story-outro {
-  height: 30vh;
+  height: 60vh;
 }
 
 /* la notebook */
@@ -3566,16 +3566,46 @@ html.vbox-lock body {
   box-shadow: 0 0 10px var(--neon);
 }
 
-/* el boton "Ver completo" no tapa el video: aparece al pasar el mouse */
-@media (hover: hover) and (min-width: 760px) {
-  .story-frame .case-video-open {
-    opacity: 0;
-  }
+/* "Ver completo": chico, en la esquina de abajo a la derecha de la pantalla,
+   donde el video no muestra nada importante. Pisa la version centrada que
+   usan los videos de los casos. */
+.story-frame .case-video-open,
+.story-frame:hover .case-video-open {
+  left: auto;
+  top: auto;
+  right: 12px;
+  bottom: 14px;
+  transform: none;
+  gap: 6px;
+  padding: .26rem .62rem .26rem .26rem;
+  font-size: .62rem;
+  opacity: .82;
+  background: rgba(0, 0, 0, .6);
+  border-color: rgba(255, 255, 255, .16);
+}
 
-  .story-frame:hover .case-video-open,
-  .story-frame .case-video-open:focus-visible {
-    opacity: 1;
-  }
+.story-frame .case-video-open-ico,
+.story-frame:hover .case-video-open-ico {
+  width: 20px;
+  height: 20px;
+  box-shadow: none;
+}
+
+.story-frame .case-video-open-ico svg {
+  width: 9px;
+  height: 9px;
+}
+
+.story-frame .case-video-open:hover,
+.story-frame .case-video-open:focus-visible {
+  opacity: 1;
+  background: var(--neon-fill);
+  border-color: var(--neon-fill);
+}
+
+/* sin velo oscuro al pasar el mouse por el video del recorrido */
+.story-frame.case-video::after {
+  display: none;
 }
 
 /* ---------- Desktop: la camara entra a la pantalla ---------- */
@@ -3616,7 +3646,7 @@ html.vbox-lock body {
   }
 
   .story-outro {
-    height: 70vh;
+    height: 120vh;
   }
 
   .story-dots {
@@ -3683,5 +3713,17 @@ html.vbox-lock body {
   .story-intro,
   .story-outro {
     height: 0;
+  }
+}
+
+/* En celular la pantalla de la notebook es chica: el boton se agranda para
+   que se pueda tocar (tocar el video tambien abre el visor) */
+@media (max-width: 899px) {
+  .story-frame .case-video-open,
+  .story-frame:hover .case-video-open {
+    transform: scale(2.4);
+    transform-origin: 100% 100%;
+    right: 8px;
+    bottom: 10px;
   }
 }

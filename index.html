@@ -1733,7 +1733,8 @@
             .48 -> .6   se prende la pantalla
             .7  -> 1    (desktop) la camara entra: la notebook se agranda
                         hasta que la pantalla llena la ventana
-          En .story-outro hace lo contrario: se aleja. En celular no gira ni
+          En .story-outro hace lo contrario: se aleja, se apaga la pantalla
+          y se cierra la tapa. En celular no gira ni
           hace zoom (la pantalla es chica igual): se abre y el texto del paso
           va debajo. Scrolleando para atras, todo vuelve.
        b) PASOS. El paso que cruza el medio de la pantalla queda activo: el
@@ -1789,25 +1790,28 @@
         /* arranca cuando el escenario ya esta casi pegado arriba */
         const top = stage.offsetTop >= 0 ? parseFloat(getComputedStyle(stage).top) || 0 : 0;
         const p = reduced ? 1 : prog(intro, top + innerHeight * (d ? .2 : .12));
-        const q = reduced ? 0 : prog(outro, innerHeight * .9);
+        const q = reduced ? 0 : prog(outro, innerHeight * (d ? .9 : .55));
         const yaw = d ? 180 * (1 - ease(seg(p, 0, .3))) : 0;
-        const tilt = reduced ? 0 : lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .64)));
-        const lid = reduced ? 0 : lerp(lerp(-90, 4, ease(seg(p, .3, .55))), 0, ease(seg(p, .55, .64)));
-        const zin = d ? ease(seg(p, .7, 1)) * (1 - ease(q)) : 0;
+        /* cierre al final (q): se aleja, se apaga la pantalla y baja la tapa */
+        const zout = d ? ease(seg(q, 0, .4)) : 1;
+        const shut = reduced ? 0 : ease(seg(q, d ? .45 : 0, .92));
+        const tilt = reduced ? 0 : lerp(lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .64))), -22, shut);
+        const lid = reduced ? 0 : lerp(lerp(lerp(-90, 4, ease(seg(p, .3, .55))), 0, ease(seg(p, .55, .64))), -90, shut);
+        const zin = d ? ease(seg(p, .7, 1)) * (1 - zout) : 0;
         const s = lerp(1, zoomIn, zin);
         const k = fit.offsetWidth / 1000;
         fit.style.setProperty('--lap-yaw', yaw.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-tilt', tilt.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-lid', lid.toFixed(2) + 'deg');
-        fit.style.setProperty('--lap-on', (reduced ? 1 : seg(p, .48, .6)).toFixed(3));
+        fit.style.setProperty('--lap-on', (reduced ? 1 : seg(p, .48, .6) * (1 - seg(q, d ? .4 : 0, d ? .55 : .25))).toFixed(3));
         fit.style.setProperty('--lap-s', s.toFixed(4));
         /* centro de la pantalla (y=320 de 674) al centro del escenario */
         fit.style.setProperty('--lap-y', (17 * k * s * zin).toFixed(1) + 'px');
         story.style.setProperty('--lap-glow', (seg(p, .35, .6) * (1 - zin)).toFixed(3));
         story.style.setProperty('--dots-on', seg(zin, .6, 1).toFixed(3));
-        story.classList.toggle('is-docked', p >= .64);
+        story.classList.toggle('is-docked', p >= .64 && shut === 0);
         story.classList.toggle('is-inside', zin > .95);
-        const nowOpen = p >= .5;
+        const nowOpen = p >= .5 && q < (d ? .45 : .2);
         if (nowOpen !== opened) {
           opened = nowOpen;
           if (opened) playIfReady(); else video.pause();
