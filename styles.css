@@ -1744,20 +1744,11 @@ body::before {
 }
 
 /* --- El telefono, ahora dentro de la ficha del caso --- */
-.case-media--phone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .85rem;
-}
-
-.case-media--phone .phone {
-  max-width: 268px;
-}
-
-.case-media--phone figcaption {
+/* nota chica bajo el video de un caso (ej: "grabacion real, acelerada") */
+.case-media figcaption {
+  margin-top: .85rem;
   font-size: .72rem;
-  color: rgba(245, 245, 247, .35);
+  color: rgba(245, 245, 247, .4);
   text-align: center;
 }
 
@@ -1944,7 +1935,7 @@ body::before {
    se lleva la mayor parte del ancho: es la prueba, tiene que ser lo
    primero que se ve al abrir el caso. El telefono del caso-perfumeria ya
    es vistoso de por si (max-width propio), asi que queda afuera de esto. */
-.case-media:not(.case-media--phone) {
+.case-media {
   order: -1;
 }
 
@@ -2992,7 +2983,8 @@ footer p {
 
 .vbox-panel {
   position: relative;
-  width: min(1280px, 100%, calc((100vh - 120px) * 16 / 9));
+  /* --vbox-ratio lo pone el JS con la forma real del video (16:9 por defecto) */
+  width: min(1280px, 100%, calc((100vh - 120px) * var(--vbox-ratio, 1.7778)));
   opacity: 0;
   transform: translateY(18px) scale(.96);
   transition: opacity .3s var(--ease-soft), transform .45s var(--ease-expo);
@@ -3089,7 +3081,7 @@ footer p {
 .vbox-stage video {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--vbox-ratio, 1.7778);
   background: #000;
 }
 
@@ -3725,5 +3717,561 @@ html.vbox-lock body {
     transform-origin: 100% 100%;
     right: 8px;
     bottom: 10px;
+  }
+}
+
+/* =========================================
+   RECORRIDO DEL CHATBOT (celular 3D)
+   Mismo ritmo que el del estudio (.story-track / .story-rail), otro
+   dispositivo: en desktop el texto del paso va a la izquierda y el celular
+   a la derecha, a casi todo el alto de la ventana (asi el chat se lee). En
+   celular, el telefono arriba y el texto abajo. Lo mueve el bloque 13 del JS.
+========================================= */
+.pstory {
+  margin: clamp(3rem, 10vh, 7rem) 0 5rem;
+}
+
+.pstory-stage {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 60px;
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: .75rem 0 1rem;
+}
+
+.pstory-copy {
+  width: 100%;
+  max-width: 440px;
+  opacity: var(--copy-on, 1);
+  transform: translateY(calc((1 - var(--copy-on, 1)) * 12px));
+}
+
+.pstory-text {
+  min-height: 8.2rem;
+}
+
+.pstory-text .story-num {
+  display: block;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--neon-mid);
+  margin-bottom: .45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pstory-text strong {
+  display: block;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.6vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -.026em;
+  color: var(--white);
+  margin-bottom: .55rem;
+}
+
+.pstory-text p {
+  font-size: clamp(.9rem, 1.3vw, 1.05rem);
+  line-height: 1.6;
+  color: rgba(245, 245, 247, .72);
+  max-width: 38ch;
+}
+
+.pstory-text.is-swap > * {
+  animation: capIn .45s var(--ease-expo) both;
+}
+
+.pstory-real {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: .9rem;
+  padding: .36rem .9rem .36rem .36rem;
+  font-family: var(--f-body);
+  font-size: .8rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background .25s, border-color .25s;
+}
+
+.pstory-real .case-video-open-ico {
+  width: 26px;
+  height: 26px;
+}
+
+.pstory-real:hover,
+.pstory-real:focus-visible {
+  background: var(--neon-fill);   /* --neon-fill: contraste AA con texto blanco */
+  border-color: var(--neon-fill);
+}
+
+.pstory-real:focus-visible {
+  outline: 2px solid var(--neon-mid);
+  outline-offset: 3px;
+}
+
+.pstory-dots {
+  display: none;
+}
+
+/* ---------- El celular ---------- */
+.ph-fit {
+  --ph-yaw: 0deg;
+  --ph-tilt: 0deg;
+  --ph-roll: 0deg;
+  --ph-y: 0px;
+  --ph-on: 1;
+  --ph-k: .6;
+  position: relative;
+  order: -1;
+  height: min(60vh, 560px);
+  aspect-ratio: 380 / 800;
+  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .6)) drop-shadow(0 0 50px rgba(10, 132, 255, .2));
+}
+
+.ph-scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 380px;
+  height: 800px;
+  transform: scale(var(--ph-k));
+  transform-origin: 0 0;
+  perspective: 2200px;
+}
+
+.ph-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateY(var(--ph-y)) rotateX(var(--ph-tilt)) rotateY(var(--ph-yaw)) rotateZ(var(--ph-roll));
+}
+
+.ph-slice {
+  position: absolute;
+  inset: 0;
+  border-radius: 58px;
+  background: linear-gradient(90deg, #2e2f34, #5a5b62 50%, #2e2f34);
+  transform: translateZ(var(--z));
+}
+
+.ph-back,
+.ph-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 58px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ph-back {
+  transform: translateZ(-7.5px) rotateY(180deg);
+  background: linear-gradient(155deg, #45464d, #28292e 45%, #1b1c20);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .1);
+}
+
+/* modulo de camaras */
+.ph-cam {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  width: 124px;
+  height: 124px;
+  border-radius: 34px;
+  background:
+    radial-gradient(circle at 30% 30%, #0c0c0f 0 17px, #2c2d33 18px 22px, transparent 23px),
+    radial-gradient(circle at 30% 72%, #0c0c0f 0 17px, #2c2d33 18px 22px, transparent 23px),
+    radial-gradient(circle at 74% 50%, #0c0c0f 0 9px, transparent 10px),
+    #34353b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 14px rgba(0, 0, 0, .4);
+}
+
+/* marca: el punto azul de TechBrothers */
+.ph-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 24px rgba(10, 132, 255, .8);
+}
+
+.ph-front {
+  transform: translateZ(7.5px);
+  background: #08080a;
+  padding: 12px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16);
+}
+
+.ph-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 46px;
+  overflow: hidden;
+  background: #0b141a;
+}
+
+/* pantalla apagada: negro con reflejo, se va con --ph-on */
+.ph-off {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .02) 32%, transparent 33%),
+    #040406;
+  opacity: calc(1 - var(--ph-on));
+}
+
+/* de frente y quieto: sin 3D, asi el chat se ve nitido */
+.pstory.is-flat .ph-body {
+  transform: none;
+}
+
+.pstory.is-flat .ph-scene {
+  perspective: none;
+}
+
+.pstory.is-flat .ph-slice,
+.pstory.is-flat .ph-back {
+  display: none;
+}
+
+.pstory.is-flat .ph-front {
+  transform: none;
+}
+
+/* ---------- WhatsApp adentro (medidas a 380px de ancho) ---------- */
+.pchat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--f-body);
+  color: #e9edef;
+  letter-spacing: -.005em;
+}
+
+.pchat-status {
+  position: relative;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 30px 0 34px;
+  font-weight: 600;
+  font-size: 15px;
+  background: #1f2c34;
+  flex-shrink: 0;
+}
+
+.pchat-island {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 104px;
+  height: 30px;
+  margin-left: -52px;
+  border-radius: 20px;
+  background: #000;
+}
+
+.pchat-icons {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+}
+
+.pchat-icons i {
+  display: block;
+  width: 4px;
+  border-radius: 1px;
+  background: #e9edef;
+}
+
+.pchat-icons i:nth-child(1) { height: 6px; }
+.pchat-icons i:nth-child(2) { height: 9px; }
+.pchat-icons i:nth-child(3) { height: 12px; }
+
+.pchat-head {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 4px 8px;
+  background: #1f2c34;
+  flex-shrink: 0;
+}
+
+.pchat-back {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #e9edef;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pchat-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #2a3942;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pchat-avatar svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #aebac1;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pchat-name strong {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.pchat-name small {
+  display: block;
+  font-size: 12.5px;
+  color: #8696a0;
+}
+
+.pchat-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .025) 0 2px, transparent 3px) 0 0 / 46px 46px,
+    radial-gradient(circle at 70% 75%, rgba(255, 255, 255, .02) 0 1.5px, transparent 2.5px) 0 0 / 38px 38px,
+    #0b141a;
+}
+
+.pchat-day {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8696a0;
+  background: #182229;
+  padding: 4px 10px;
+  border-radius: 7px;
+  margin-bottom: 4px;
+}
+
+.pm {
+  max-width: 82%;
+  padding: 7px 9px 6px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.36;
+  word-wrap: break-word;
+  animation: pmIn .35s var(--ease-expo) both;
+}
+
+.pm-me {
+  align-self: flex-end;
+  background: #005c4b;
+  border-top-right-radius: 3px;
+}
+
+.pm-bot {
+  align-self: flex-start;
+  background: #202c33;
+  border-top-left-radius: 3px;
+}
+
+.pm time {
+  float: right;
+  margin: 7px 0 -5px 10px;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(233, 237, 239, .6);
+  white-space: nowrap;
+}
+
+.pm time svg {
+  width: 16px;
+  height: 10px;
+  margin-left: 3px;
+  vertical-align: -1px;
+  fill: none;
+  stroke: #53bdeb;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pm-typing {
+  align-self: flex-start;
+  display: flex;
+  gap: 4px;
+  background: #202c33;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border-top-left-radius: 3px;
+  animation: pmIn .3s var(--ease-expo) both;
+}
+
+.pm-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8696a0;
+  animation: blinkDot 1.2s ease-in-out infinite;
+}
+
+.pm-typing i:nth-child(2) { animation-delay: .16s; }
+.pm-typing i:nth-child(3) { animation-delay: .32s; }
+
+@keyframes pmIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pchat-bar {
+  height: 70px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 10px 0;
+  background: #0b141a;
+  flex-shrink: 0;
+}
+
+.pchat-bar span {
+  flex: 1;
+  height: 44px;
+  border-radius: 24px;
+  background: #1f2c34;
+  color: #8696a0;
+  font-size: 15.5px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+}
+
+.pchat-bar i {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  /* microfono dibujado con un SVG embebido */
+  background: #00a884 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3' fill='%23fff'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 900px) {
+  .pstory-stage {
+    top: 64px;
+    height: calc(100vh - 64px);
+    flex-direction: row;
+    justify-content: center;
+    gap: clamp(3rem, 7vw, 7rem);
+    padding: 0;
+  }
+
+  .ph-fit {
+    order: 0;
+    height: calc((100vh - 64px) * .9);
+  }
+
+  .pstory-text {
+    min-height: 12rem;
+  }
+
+  .pstory-dots {
+    display: flex;
+    gap: 9px;
+    margin-top: 1.6rem;
+    pointer-events: auto;
+  }
+
+  .pstory-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, .4);
+    background: transparent;
+    cursor: pointer;
+    transition: background .25s, border-color .25s, transform .3s var(--ease-expo);
+  }
+
+  .pstory-dot:hover {
+    border-color: #fff;
+  }
+
+  .pstory-dot.is-active {
+    background: var(--neon);
+    border-color: var(--neon);
+    transform: scale(1.25);
+  }
+
+  .pstory-dot:focus-visible {
+    outline: 2px solid var(--neon-mid);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm,
+  .pm-typing {
+    animation: none;
+  }
+}
+
+.pstory .story-intro {
+  height: 50vh;
+}
+
+.pstory .story-outro {
+  height: 45vh;
+}
+
+@media (min-width: 900px) {
+  .pstory .story-intro {
+    height: 110vh;
+  }
+
+  .pstory .story-outro {
+    height: 80vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pstory .story-intro,
+  .pstory .story-outro {
+    height: 0;
   }
 }

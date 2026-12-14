@@ -100,6 +100,8 @@
       .hero-circuit .cta-circuit ... canvas de particulas (hero y franja final)
       #storyEstudio .story-step .... recorrido con scroll del caso estudio (bloque 12)
       .story-stage .story-rail ..... notebook 3D y ritmo del recorrido (bloque 12)
+      #storyBot #botChat .ph-fit ... recorrido del chatbot con celular 3D (bloque 13)
+      [data-vbox-src] .............. botones que abren un video suelto en el visor (bloque 9b)
       #calc #calcHoras #calcCta .... calculadora de tiempo de la franja final (bloque 11)
 
   ACCESIBILIDAD
@@ -458,6 +460,109 @@
         </div>
       </div>
 
+      <!-- =====================================================================
+           RECORRIDO CON SCROLL — chatbot de la perfumeria
+           Un celular en 3D gira y se prende; la conversacion REAL del bot
+           (copiada tal cual de la grabacion, mismos mensajes y horarios) va
+           llegando mensaje a mensaje con el scroll. "Ver la grabacion real"
+           abre el video original editado en el visor.
+           Usa el mismo ritmo que el recorrido del estudio (.story-rail) y lo
+           mueve el bloque 13 del JS. La conversacion esta en CHAT, ahi.
+           ===================================================================== -->
+      <div class="pstory" id="storyBot">
+        <div class="story-head">
+          <span class="story-kicker">Otro caso por dentro</span>
+          <h3 class="story-title">El chatbot de la perfumería, mensaje a mensaje</h3>
+        </div>
+
+        <div class="story-track">
+
+          <div class="pstory-stage">
+            <div class="pstory-copy">
+              <div class="pstory-text" aria-hidden="true">
+                <span class="story-num" id="botNum">01</span>
+                <strong id="botTitle">Contesta al toque, a cualquier hora</strong>
+                <p id="botText">El cliente saluda y el bot responde en segundos, con el tono del local.</p>
+              </div>
+              <button class="pstory-real" type="button"
+                      data-vbox-src="assets/perfumeria.mp4" data-vbox-poster="assets/perfumeria.jpg"
+                      data-vbox-title="Perfumería" data-vbox-kicker="Chatbot">
+                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                Ver la grabación real
+              </button>
+              <nav class="pstory-dots" aria-label="Pasos del recorrido del chatbot">
+            <button class="pstory-dot is-active" type="button" aria-label="Ir al paso 1: Contesta al toque, a cualquier hora"></button>
+            <button class="pstory-dot" type="button" aria-label="Ir al paso 2: Entiende lo que buscan"></button>
+            <button class="pstory-dot" type="button" aria-label="Ir al paso 3: Precio y disponibilidad, sin esperar"></button>
+            <button class="pstory-dot" type="button" aria-label="Ir al paso 4: Arma el pedido"></button>
+            <button class="pstory-dot" type="button" aria-label="Ir al paso 5: Cierra la venta"></button>
+              </nav>
+            </div>
+
+            <!-- CELULAR 3D (CSS puro): dibujado a 380x800 y escalado (--ph-k).
+                 El grosor son capas apiladas (.ph-slice); variables:
+                 --ph-yaw / --ph-tilt / --ph-roll / --ph-y (giro y posicion),
+                 --ph-on (pantalla). -->
+            <div class="ph-fit" aria-hidden="true">
+              <div class="ph-scene">
+                <div class="ph-body">
+                  <div class="ph-back"><i class="ph-cam"></i><i class="ph-dot"></i></div>
+                  <i class="ph-slice" style="--z:-6px"></i><i class="ph-slice" style="--z:-4.5px"></i><i class="ph-slice" style="--z:-3px"></i><i class="ph-slice" style="--z:-1.5px"></i><i class="ph-slice" style="--z:0px"></i><i class="ph-slice" style="--z:1.5px"></i><i class="ph-slice" style="--z:3px"></i><i class="ph-slice" style="--z:4.5px"></i><i class="ph-slice" style="--z:6px"></i>
+                  <div class="ph-front">
+                    <div class="ph-screen">
+                      <div class="pchat">
+                        <div class="pchat-status"><span>19:11</span><span class="pchat-island"></span><span class="pchat-icons"><i></i><i></i><i></i></span></div>
+                        <div class="pchat-head">
+                          <svg class="pchat-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+                          <span class="pchat-avatar"><svg viewBox="0 0 24 24"><path d="M9 3h6v3H9zM8 6h8l1 4a5 5 0 0 1-1 8H8a5 5 0 0 1-1-8z"/><path d="M10 13h4"/></svg></span>
+                          <span class="pchat-name"><strong>Perfumería</strong><small id="botState">en línea</small></span>
+                        </div>
+                        <div class="pchat-body" id="botChat"><div class="pchat-day">HOY</div></div>
+                        <div class="pchat-bar"><span>Mensaje</span><i></i></div>
+                      </div>
+                      <i class="ph-off"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-rail">
+            <div class="story-intro" aria-hidden="true"></div>
+            <ol class="story-steps">
+            <li class="story-step">
+              <span class="story-num">01</span>
+              <h3>Contesta al toque, a cualquier hora</h3>
+              <p>El cliente saluda y el bot responde en segundos, con el tono del local.</p>
+            </li>
+            <li class="story-step">
+              <span class="story-num">02</span>
+              <h3>Entiende lo que buscan</h3>
+              <p>Preguntan por un perfume y el bot ofrece las opciones que hay: decant o tamaño original.</p>
+            </li>
+            <li class="story-step">
+              <span class="story-num">03</span>
+              <h3>Precio y disponibilidad, sin esperar</h3>
+              <p>Responde con el producto exacto, si está disponible y cuánto sale.</p>
+            </li>
+            <li class="story-step">
+              <span class="story-num">04</span>
+              <h3>Arma el pedido</h3>
+              <p>El cliente suma otro perfume y el bot lo agrega al pedido.</p>
+            </li>
+            <li class="story-step">
+              <span class="story-num">05</span>
+              <h3>Cierra la venta</h3>
+              <p>Pregunta si lo retiran o se lo envían y avisa que llegan los datos de envío y pago.</p>
+            </li>
+            </ol>
+            <div class="story-outro" aria-hidden="true"></div>
+          </div>
+
+        </div>
+      </div>
+
       <div class="cases">
 
         <h3 class="cases-group">Sistemas de gestión a medida</h3>
@@ -653,12 +758,13 @@
         </div>
         <h3 class="cases-group">Chatbots y automatizaciones</h3>
 
-        <div class="case-row" id="caso-perfumeria">
+        <div class="case-row" id="caso-perfumeria" data-peek="assets/perfumeria.jpg">
           <button class="case-head" type="button" aria-expanded="false" aria-controls="caso-perfumeria-panel">
             <span class="case-client">Perfumería</span>
             <span class="case-tag">Chatbot</span>
             <span class="case-year">2025</span>
-            <span class="case-resumen">Consultas de stock y reservas, automáticas</span>
+            <span class="case-resumen">Consultas y pedidos por WhatsApp, automáticos</span>
+            <span class="case-video-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video <span class="case-video-dur">0:44</span></span>
             <span class="case-plus" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             </span>
@@ -672,7 +778,7 @@
                 </div>
                 <div class="case-block">
                   <h4>Lo que hicimos</h4>
-                  <p>Un bot sobre la API de WhatsApp Business que consulta el stock real, responde precio y disponibilidad, y deja el producto reservado.</p>
+                  <p>Un bot sobre la API de WhatsApp Business que consulta el stock real, responde precio y disponibilidad, arma el pedido y pregunta si lo retiran o se lo envían.</p>
                 </div>
                 <div class="case-block">
                   <h4>El resultado</h4>
@@ -685,35 +791,16 @@
                 
               </div>
               
-          <figure class="case-media case-media--phone">
-            <div class="phone" aria-hidden="true">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-
-              <div class="chat-head">
-                <div class="chat-avatar">
-                  <svg viewBox="0 0 24 24">
-                    <path d="M9 3h6v3H9zM8 6h8l1 4a5 5 0 0 1-1 8H8a5 5 0 0 1-1-8z" />
-                    <path d="M10 13h4" />
-                  </svg>
-                </div>
-                <div class="chat-head-txt">
-                  <strong>Perfumería · Consultas</strong>
-                  <span>en línea</span>
-                </div>
-              </div>
-
-              <div class="chat-body" id="chatBody" data-chat>
-                <div class="chat-day">HOY</div>
-              </div>
-
-              <div class="chat-bar">
-                <span>Escribí un mensaje</span>
-              </div>
-
+          <figure class="case-media">
+            <div class="case-video case-video--chat" data-title="Perfumería" data-kicker="Chatbot">
+              <video data-src="assets/perfumeria.mp4" poster="assets/perfumeria.jpg"
+                     muted loop playsinline preload="none"></video>
+              <button class="case-video-open" type="button" aria-label="Ver el video en grande">
+                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                <span class="case-video-open-txt">Ver en grande</span>
+              </button>
             </div>
-          </div>
-            <figcaption>Conversación real del bot, reconstruida</figcaption>
+            <figcaption>Grabación real de una conversación con el bot (acelerada en las esperas)</figcaption>
           </figure>
             </div>
           </div>
@@ -1318,11 +1405,13 @@
        7. DEMO DEL BOT (hero y caso "Perfumeria")
        Escribe la conversacion mensaje por mensaje, en loop.
 
-       EL GUION ESTA EN LA CONSTANTE SEQ. Cada fila es:
+       EL GUION ESTA EN LA CONSTANTE SEQ: es el principio de la conversacion
+       REAL de la grabacion (assets/perfumeria.mp4), visto desde el celular
+       del cliente, igual que en la grabacion. Cada fila es:
          [tipo, texto, hora, espera_ms]
        donde tipo es:
-         'in'  mensaje del cliente (burbuja gris, izquierda)
-         'out' respuesta del bot   (burbuja verde, derecha, con tildes de leido)
+         'out' mensaje del cliente (burbuja verde, derecha, con tildes de leido)
+         'in'  respuesta del bot   (burbuja gris, izquierda)
          'typ' indicador de "escribiendo..." — se borra solo al pasar al
                siguiente paso, no queda en pantalla
          'sys' chip azul de accion del sistema (ej: "Reserva registrada")
@@ -1334,8 +1423,8 @@
        Arranca cuando el telefono entra en pantalla y frena cuando sale, asi
        que mientras la fila del caso esta cerrada no consume nada.
 
-       Corre una conversacion independiente en cada [data-chat]: hoy son dos,
-       el telefono del hero y el del caso perfumeria.
+       Corre una conversacion independiente en cada [data-chat]: hoy es solo
+       el telefono del hero (el caso perfumeria muestra la grabacion real).
     ------------------------------------------------------------------------- */
     document.querySelectorAll('[data-chat]').forEach(function (body) {
 
@@ -1344,13 +1433,15 @@
 
       /* [tipo, contenido, hora, espera antes del siguiente paso] */
       const SEQ = [
-        ['in',  'Hola! Tenés Sauvage de 100ml?',                                    '14:32',  900],
-        ['typ', null,                                                               null,    1500],
-        ['out', 'Hola! Sí, nos quedan 3. Sale $89.900. ¿Te lo reservo?',            '14:32', 1600],
-        ['in',  'Dale, gracias',                                                    '14:33',  800],
-        ['typ', null,                                                               null,    1300],
-        ['out', 'Listo, te lo dejo reservado 24 hs. Te espero por el local.',       '14:33',  700],
-        ['sys', 'Reserva registrada · stock actualizado',                           null,    4200]
+        ['out', 'hola buenas',                                                       '19:11',  900],
+        ['typ', null,                                                                null,    1300],
+        ['in',  '¡Hola! ¿Cómo andás? ¿En qué te puedo ayudar hoy? 😊',               '19:11', 1500],
+        ['out', 'estaba buscando el perfume amber oud',                              '19:11',  900],
+        ['typ', null,                                                                null,    1400],
+        ['in',  '¡Claro! Tenemos varias opciones de "Amber Oud". ¿Buscás el decant de 5ml o el tamaño original?', '19:11', 2200],
+        ['out', 'el tamaño de 120 ml, el gold edition',                              '19:11',  900],
+        ['typ', null,                                                                null,    1500],
+        ['in',  '¡Dale! Tenemos el "AL HARAMAIN AMBER OUD GOLD EDITION" de 120ml, ¡está disponible para pedido! Sale $53 USD.', '19:12', 4800]
       ];
 
       const day = body.querySelector('.chat-day');
@@ -1548,16 +1639,15 @@
       const kicker = document.getElementById('vboxKicker');
       let source = null, lastFocus = null, closeTimer = 0;
 
-      function open(inline) {
-        const row = inline.closest('.case-row');
-        const wrap = inline.closest('.case-video');   /* fuera de un caso: data-title / data-kicker */
-        title.textContent = row ? row.querySelector('.case-client').textContent : (wrap.dataset.title || '');
-        kicker.textContent = row ? row.querySelector('.case-tag').textContent : (wrap.dataset.kicker || '');
-        const src = inline.getAttribute('src') || inline.dataset.src;
-        if (vid.getAttribute('src') !== src) vid.src = src;
-        vid.poster = inline.poster;
-        source = inline;
-        inline.pause();
+      /* o = { src, poster, title, kicker, source }. source es el video de la
+         pagina que se pausa mientras el visor esta abierto (puede faltar) */
+      function open(o) {
+        title.textContent = o.title || '';
+        kicker.textContent = o.kicker || '';
+        if (vid.getAttribute('src') !== o.src) vid.src = o.src;
+        vid.poster = o.poster || '';
+        source = o.source || null;
+        if (source) source.pause();
         lastFocus = document.activeElement;
         clearTimeout(closeTimer);
         box.hidden = false;
@@ -1567,6 +1657,23 @@
         vid.play().catch(() => {});
         box.querySelector('.vbox-close').focus({ preventScroll: true });
       }
+
+      function fromInline(inline) {
+        const row = inline.closest('.case-row');
+        const wrap = inline.closest('.case-video');   /* fuera de un caso: data-title / data-kicker */
+        open({
+          src: inline.getAttribute('src') || inline.dataset.src,
+          poster: inline.poster,
+          title: row ? row.querySelector('.case-client').textContent : (wrap.dataset.title || ''),
+          kicker: row ? row.querySelector('.case-tag').textContent : (wrap.dataset.kicker || ''),
+          source: inline
+        });
+      }
+
+      /* el visor toma la forma del video (no todos son 16:9) */
+      vid.addEventListener('loadedmetadata', () => {
+        if (vid.videoWidth) box.style.setProperty('--vbox-ratio', (vid.videoWidth / vid.videoHeight).toFixed(4));
+      });
 
       function close() {
         if (box.hidden) return;
@@ -1581,9 +1688,16 @@
       document.querySelectorAll('.case-video').forEach(wrap => {
         const inline = wrap.querySelector('video');
         if (!inline) return;
-        wrap.querySelector('.case-video-open')?.addEventListener('click', () => open(inline));
-        inline.addEventListener('click', () => open(inline));
+        wrap.querySelector('.case-video-open')?.addEventListener('click', () => fromInline(inline));
+        inline.addEventListener('click', () => fromInline(inline));
       });
+
+      /* botones sueltos que abren un video que no esta en la pagina:
+         <button data-vbox-src="..." data-vbox-poster="..." data-vbox-title="..." data-vbox-kicker="..."> */
+      document.querySelectorAll('[data-vbox-src]').forEach(btn => btn.addEventListener('click', () => open({
+        src: btn.dataset.vboxSrc, poster: btn.dataset.vboxPoster,
+        title: btn.dataset.vboxTitle, kicker: btn.dataset.vboxKicker
+      })));
       box.querySelectorAll('[data-vbox-close]').forEach(el => el.addEventListener('click', close));
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     })();
@@ -1875,6 +1989,168 @@
         steps[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       }));
 
+      new ResizeObserver(measure).observe(stage);
+      wide.addEventListener('change', measure);
+      measure();
+    })();
+
+    /* -------------------------------------------------------------------------
+       13. RECORRIDO DEL CHATBOT (perfumeria)
+       a) GIRO. Mientras se scrollea .story-intro (p de 0 a 1), el celular
+          llega de costado y algo inclinado, gira de frente y se prende.
+          En .story-outro (q) se apaga y se va girando. Scrolleando para
+          atras, todo vuelve.
+       b) CONVERSACION. CHAT es la conversacion REAL de la grabacion, tal
+          cual (incluidas las faltas de tipeo del cliente). Cada mensaje dice
+          en que paso aparece. Al avanzar un paso llegan sus mensajes, con
+          "escribiendo..." antes de cada respuesta del bot; al volver para
+          atras se sacan.
+       Con movimiento reducido: celular de frente y los mensajes aparecen
+       sin animacion.
+    ------------------------------------------------------------------------- */
+    (function () {
+      const story = document.getElementById('storyBot');
+      if (!story) return;
+      const fit = story.querySelector('.ph-fit');
+      const stage = story.querySelector('.pstory-stage');
+      const intro = story.querySelector('.story-intro');
+      const outro = story.querySelector('.story-outro');
+      const steps = [...story.querySelectorAll('.story-step')];
+      const dots = [...story.querySelectorAll('.pstory-dot')];
+      const body = document.getElementById('botChat');
+      const state = document.getElementById('botState');
+      const textBox = story.querySelector('.pstory-text');
+      const $ = id => document.getElementById(id);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const wide = matchMedia('(min-width: 900px)');
+
+      /* [paso, quien, texto, hora]  me = el cliente (verde), bot = la perfumeria */
+      const CHAT = [
+        [1, 'me', 'hola buenas', '19:11'],
+        [1, 'bot', '¡Hola! ¿Cómo andás? ¿En qué te puedo ayudar hoy? 😊', '19:11'],
+        [2, 'me', 'estaba buscando el perfume amber oud', '19:11'],
+        [2, 'bot', '¡Claro! Tenemos varias opciones de "Amber Oud". ¿Buscás el decant de 5ml o el tamaño original?', '19:11'],
+        [3, 'me', 'el tamaño de 120 ml, el gold edition', '19:11'],
+        [3, 'bot', '¡Dale! Tenemos el "AL HARAMAIN AMBER OUD GOLD EDITION" de 120ml, ¡está disponible para pedido! Sale $53 USD.', '19:12'],
+        [4, 'me', 'perfecto, y ademas de ese quiero agregar el stronger with you intensly', '19:12'],
+        [4, 'bot', '¡Dale! El "EMPORIO ARMANI STRONGER WITH YOU INTENSELY" de 100ml está disponible para pedido, sale $124 USD.', '19:12'],
+        [4, 'me', 'perfecto, llevo esos dos', '19:12'],
+        [5, 'bot', '¡Genial! ¿Preferís retirar por nuestra oficina o que te lo enviemos por correo? 📦', '19:12'],
+        [5, 'me', 'prefiero que me lo envien', '19:12'],
+        [5, 'bot', '¡Dale! Ya te preparo todo. Te va a llegar un mensaje con los detalles del envío y el pago. ¡Gracias por tu compra! 😉', '19:13']
+      ];
+      const TICK = '<svg viewBox="0 0 18 11"><path d="M1 5.8 4.3 9 10.4 2"/><path d="M7.4 5.8 10.6 9 16.8 2"/></svg>';
+      let shown = 0, queue = [], timer = 0, curStep = 0;
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      /* ---------- b) conversacion ---------- */
+      function bubble(m) {
+        const el = document.createElement('div');
+        el.className = 'pm pm-' + m[1];
+        el.dataset.i = CHAT.indexOf(m);
+        el.innerHTML = m[2] + '<time>' + m[3] + (m[1] === 'me' ? TICK : '') + '</time>';
+        if (reduced) el.style.animation = 'none';
+        return el;
+      }
+
+      function setTo(n, animate) {
+        clearTimeout(timer); queue = [];
+        body.querySelector('.pm-typing')?.remove();
+        state.textContent = 'en línea';
+        /* para atras: sacar lo que sobra */
+        [...body.querySelectorAll('.pm')].forEach(el => { if (+el.dataset.i >= n) el.remove(); });
+        shown = Math.min(shown, n);
+        if (!animate || reduced) {
+          for (; shown < n; shown++) body.appendChild(bubble(CHAT[shown]));
+          return;
+        }
+        for (let i = shown; i < n; i++) queue.push(CHAT[i]);
+        next();
+      }
+
+      function next() {
+        const m = queue.shift();
+        if (!m) { state.textContent = 'en línea'; return; }
+        if (m[1] === 'bot') {
+          const t = document.createElement('div');
+          t.className = 'pm-typing'; t.innerHTML = '<i></i><i></i><i></i>';
+          body.appendChild(t); state.textContent = 'escribiendo…';
+          timer = setTimeout(() => { t.remove(); state.textContent = 'en línea'; body.appendChild(bubble(m)); shown++; timer = setTimeout(next, 450); }, 750);
+        } else {
+          body.appendChild(bubble(m)); shown++;
+          timer = setTimeout(next, 380);
+        }
+      }
+
+      function go(i) {
+        if (i === curStep) return;
+        curStep = i;
+        const step = steps[i - 1];
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === i - 1));
+        if (step) {
+          $('botNum').textContent = String(i).padStart(2, '0');
+          $('botTitle').textContent = step.querySelector('h3').textContent;
+          $('botText').textContent = step.querySelector('p').textContent;
+          textBox.classList.remove('is-swap'); void textBox.offsetWidth; textBox.classList.add('is-swap');
+        }
+        setTo(CHAT.filter(m => m[0] <= i).length, true);
+      }
+
+      /* ---------- a) giro ---------- */
+      function prog(el, start) {
+        const r = el.getBoundingClientRect();
+        if (!r.height) return 1;
+        return clamp((start - r.top) / r.height, 0, 1);
+      }
+
+      let raf = 0;
+      function update() {
+        raf = 0;
+        const top = parseFloat(getComputedStyle(stage).top) || 0;
+        const d = wide.matches;
+        const p = reduced ? 1 : prog(intro, top + innerHeight * (d ? .25 : .15));
+        const q = reduced ? 0 : prog(outro, innerHeight * (d ? .9 : .55));
+        const a = ease(seg(p, 0, .7)), z = ease(seg(q, .15, 1));
+        fit.style.setProperty('--ph-yaw', (lerp(-105, 0, a) + 75 * z).toFixed(2) + 'deg');
+        fit.style.setProperty('--ph-tilt', (lerp(20, 0, a) + 16 * z).toFixed(2) + 'deg');
+        fit.style.setProperty('--ph-roll', (lerp(-12, 0, a) + 6 * z).toFixed(2) + 'deg');
+        fit.style.setProperty('--ph-y', (lerp(160, 0, a) + 90 * z).toFixed(1) + 'px');
+        fit.style.setProperty('--ph-on', (seg(p, .55, .75) * (1 - seg(q, 0, .3))).toFixed(3));
+        story.style.setProperty('--copy-on', (seg(p, .6, .85) * (1 - seg(q, 0, .3))).toFixed(3));
+        story.classList.toggle('is-flat', p >= .7 && q === 0);
+      }
+      const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+
+      function measure() {
+        fit.style.setProperty('--ph-k', (fit.offsetWidth / 380).toFixed(4));
+        update();
+      }
+
+      /* escuchar el scroll solo mientras el bloque esta cerca */
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { addEventListener('scroll', onScroll, { passive: true }); update(); }
+        else removeEventListener('scroll', onScroll);
+      }, { rootMargin: '300px 0px' }).observe(story);
+
+      /* paso activo = el que cruza la franja del medio. Antes del primero
+         (todavia en la apertura) el chat esta vacio */
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) go(steps.indexOf(e.target) + 1); });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      steps.forEach(s => io.observe(s));
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) go(0);
+      }, { rootMargin: '-45% 0px -45% 0px' }).observe(intro);
+
+      dots.forEach((dot, i) => dot.addEventListener('click', () => {
+        steps[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      }));
+
+      if (reduced) go(1);
       new ResizeObserver(measure).observe(stage);
       wide.addEventListener('change', measure);
       measure();
