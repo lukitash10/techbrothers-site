@@ -1312,7 +1312,8 @@ body::before {
 ========================================= */
 #casos {
   background: var(--bg-2);
-  overflow: hidden;
+  /* clip y no hidden: hidden rompe el position: sticky del recorrido */
+  overflow: clip;
 }
 
 /* =========================================
@@ -2209,6 +2210,199 @@ body::before {
   margin-bottom: 2.25rem;
 }
 
+/* --- Calculadora de tiempo (JS bloque 11) --- */
+.calc {
+  text-align: left;
+  background: rgba(20, 20, 22, .72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: var(--r-lg);
+  padding: 1.6rem 1.5rem 1.4rem;
+  margin: 0 auto 2.25rem;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .9), 0 0 60px -20px rgba(10, 132, 255, .25);
+}
+
+.calc-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .9rem;
+}
+
+.calc-label {
+  font-size: .84rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.calc-hours {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: -.03em;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+/* barra: el tramo lleno lo pinta --p (lo actualiza el JS) */
+.calc-range {
+  --p: 17%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--neon) 0 var(--p), rgba(255, 255, 255, .12) var(--p) 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.calc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 0 0 6px rgba(10, 132, 255, .28), 0 4px 12px rgba(0, 0, 0, .5);
+  transition: box-shadow .2s;
+}
+
+.calc-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 0 0 6px rgba(10, 132, 255, .28), 0 4px 12px rgba(0, 0, 0, .5);
+}
+
+.calc-range:hover::-webkit-slider-thumb,
+.calc-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 9px rgba(10, 132, 255, .38), 0 4px 12px rgba(0, 0, 0, .5);
+}
+
+.calc-range:focus-visible {
+  outline: 2px solid var(--neon-mid);
+  outline-offset: 8px;
+  border-radius: 6px;
+}
+
+.calc-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .55rem;
+  font-size: .68rem;
+  color: rgba(245, 245, 247, .35);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-tasks {
+  border: 0;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.calc-tasks legend {
+  font-size: .84rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: .65rem;
+  padding: 0;
+}
+
+.calc-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.calc-chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50px;
+  padding: .38rem .8rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.calc-chip span::before {
+  content: '+';
+  font-weight: 600;
+  opacity: .7;
+}
+
+.calc-chip:hover span {
+  border-color: rgba(64, 156, 255, .5);
+  color: var(--text);
+}
+
+.calc-chip input:checked + span {
+  background: var(--neon-fill);   /* --neon-fill: contraste AA con texto blanco */
+  border-color: var(--neon-fill);
+  color: #fff;
+}
+
+.calc-chip input:checked + span::before {
+  content: '✓';
+  opacity: 1;
+}
+
+.calc-chip input:focus-visible + span {
+  outline: 2px solid var(--neon-mid);
+  outline-offset: 2px;
+}
+
+.calc-result {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  margin-top: 1.5rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line);
+}
+
+.calc-result-label {
+  font-size: .78rem;
+  color: var(--text-muted);
+}
+
+.calc-result-num {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  letter-spacing: -.03em;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result-num span {
+  color: var(--neon-mid);
+}
+
+.calc-result-sub {
+  font-size: .86rem;
+  color: var(--text);
+}
+
+.cta-band .calc-note {
+  margin: 1rem 0 0;
+  font-size: .72rem;
+  line-height: 1.55;
+  color: rgba(245, 245, 247, .4);
+}
+
 .btn-wa-cta {
   display: inline-flex;
   align-items: center;
@@ -2903,4 +3097,249 @@ footer p {
 html.vbox-lock,
 html.vbox-lock body {
   overflow: hidden;
+}
+
+/* =========================================
+   RECORRIDO CON SCROLL (caso estudio) — prueba
+   Pasos a la izquierda, video fijo (sticky) a la derecha. En celular el
+   video queda arriba, pegado debajo de la barra, y los pasos pasan por
+   debajo. El paso activo lo marca el JS (bloque 12) con .is-active.
+========================================= */
+.story {
+  margin: 0 0 5.5rem;
+}
+
+.story-head {
+  margin-bottom: 2rem;
+}
+
+.story-kicker {
+  display: inline-block;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: .5rem;
+}
+
+.story-title {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -.024em;
+  color: var(--white);
+  max-width: 560px;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.story-sticky {
+  position: sticky;
+  top: 60px;
+  z-index: 2;
+  order: -1;
+  padding: .75rem 0 1rem;
+  background: var(--bg-2);   /* tapa los pasos que pasan por debajo */
+}
+
+.story-frame {
+  position: relative;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid rgba(64, 156, 255, .22);
+  background: #05071d;
+  box-shadow: 0 40px 70px -28px rgba(0, 0, 0, .6), 0 0 48px -12px rgba(10, 132, 255, .28);
+}
+
+.story-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.story-badge {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 12px;
+  font-size: .7rem;
+  font-weight: 500;
+  color: rgba(245, 245, 247, .85);
+  background: rgba(0, 0, 0, .6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50px;
+  padding: .25rem .7rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.story-badge b {
+  color: var(--neon-mid);
+  font-weight: 700;
+}
+
+.story-bar {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, .08);
+  pointer-events: none;
+}
+
+.story-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--neon);
+  box-shadow: 0 0 10px var(--neon);
+}
+
+.story-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.story-step {
+  padding: 1.6rem 0 1.6rem 1.25rem;
+  min-height: 46vh;
+  border-left: 2px solid var(--line);
+  cursor: pointer;
+  opacity: .38;
+  transition: opacity .45s var(--ease-soft), border-color .45s var(--ease-soft);
+}
+
+.story-step:last-child {
+  min-height: 0;
+  padding-bottom: 2rem;
+}
+
+.story-step.is-active {
+  opacity: 1;
+  border-left-color: var(--neon);
+}
+
+.story-num {
+  display: block;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--neon-mid);
+  margin-bottom: .45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-step h3 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -.016em;
+  color: var(--white);
+  margin-bottom: .5rem;
+}
+
+.story-step p {
+  font-size: .92rem;
+  line-height: 1.62;
+  color: rgba(245, 245, 247, .72);
+  max-width: 42ch;
+}
+
+@media (min-width: 900px) {
+  .story-grid {
+    grid-template-columns: minmax(260px, .72fr) 1.5fr;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .story-sticky {
+    order: 0;
+    top: calc(50vh - 21vw);
+    top: max(84px, calc(50vh - 22vw));
+    padding: 0;
+    background: none;
+  }
+
+  .story-step {
+    min-height: 62vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem 0 2rem 1.5rem;
+  }
+
+  .story-step:first-child {
+    padding-top: 0;
+    justify-content: flex-start;
+    min-height: 52vh;
+  }
+
+  .story-step:last-child {
+    min-height: 52vh;
+    justify-content: flex-start;
+  }
+}
+
+/* En el recorrido el boton no tapa el video: aparece al pasar el mouse */
+@media (hover: hover) and (min-width: 760px) {
+  .story-frame .case-video-open {
+    opacity: 0;
+  }
+
+  .story-frame:hover .case-video-open,
+  .story-frame .case-video-open:focus-visible {
+    opacity: 1;
+  }
+}
+
+
+/* =========================================
+   SECCION CLARA (prueba en Proceso)
+   Una seccion clara entre las oscuras da ritmo, como hace Apple. Se activa
+   con class="section--light" en el <section>; sacandola vuelve a la oscura.
+   En claro el azul de texto pasa a #0066cc: el #409cff no llega a AA
+   sobre fondo blanco.
+========================================= */
+.section--light {
+  --text: #1d1d1f;
+  --text-muted: #6e6e73;
+  --line: rgba(0, 0, 0, .1);
+  --white: #1d1d1f;
+  background: #f5f5f7 !important;
+  color: var(--text);
+}
+
+.section--light .eyebrow {
+  color: #0066cc;
+}
+
+.section--light .step-badge {
+  background: rgba(0, 113, 227, .07);
+  border-color: rgba(0, 113, 227, .22);
+  color: #0066cc;
+}
+
+.section--light .step-num {
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(0, 113, 227, .28);
+}
+
+.section--light .step-num::before {
+  border-color: rgba(0, 113, 227, .35);
+}
+
+.section--light .step-line {
+  background: linear-gradient(to right, #0071e3, transparent);
+  opacity: .35;
 }

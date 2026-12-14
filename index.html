@@ -98,6 +98,8 @@
       .hero-strip .hero-stat ....... contadores que animan al aparecer
       .reveal ...................... elementos que entran al hacer scroll
       .hero-circuit .cta-circuit ... canvas de particulas (hero y franja final)
+      #storyEstudio .story-step .... recorrido con scroll del caso estudio (bloque 12)
+      #calc #calcHoras #calcCta .... calculadora de tiempo de la franja final (bloque 11)
 
   ACCESIBILIDAD
   -------------
@@ -344,6 +346,67 @@
         Cinco proyectos entregados. Abrí cualquiera para ver qué hicimos; los que
         dicen <span class="cases-intro-video">Video</span> muestran el recorrido completo.
       </p>
+
+
+      <!-- =====================================================================
+           RECORRIDO CON SCROLL (prueba) — caso estudio juridico
+           El video queda fijo mientras los pasos de la izquierda pasan con el
+           scroll. Cada paso tiene data-t0 / data-t1 (segundos del video): al
+           quedar en el medio de la pantalla, el video salta a ese tramo y lo
+           repite. Lo maneja el bloque 12 del JS.
+           Para sacarlo: borrar este <div class="story"> y el bloque 12. El
+           caso sigue completo en la lista de abajo.
+           El video usa el mismo archivo que el caso (assets/estudio.mp4),
+           codificado con un cuadro clave cada 3 s para que los saltos sean
+           instantaneos.
+           ===================================================================== -->
+      <div class="story" id="storyEstudio">
+        <div class="story-head">
+          <span class="story-kicker">Un caso por dentro</span>
+          <h3 class="story-title">El sistema del estudio jurídico, paso a paso</h3>
+        </div>
+        <div class="story-grid">
+          <ol class="story-steps">
+            <li class="story-step is-active" data-t0="3.8" data-t1="10.4" data-name="Inicio">
+              <span class="story-num">01</span>
+              <h3>Todo el estudio, de un vistazo</h3>
+              <p>Al entrar ven cuántas causas hay activas, en qué etapa está cada una y qué audiencias y vencimientos vienen.</p>
+            </li>
+            <li class="story-step" data-t0="16.0" data-t1="36.2" data-name="Nueva causa">
+              <span class="story-num">02</span>
+              <h3>Cargar una causa lleva segundos</h3>
+              <p>Número, carátula, fuero y juzgado en un solo formulario. Después la causa cambia de etapa con dos clics.</p>
+            </li>
+            <li class="story-step" data-t0="39.4" data-t1="47.8" data-name="Ficha de la causa">
+              <span class="story-num">03</span>
+              <h3>Todo el expediente en un solo lugar</h3>
+              <p>Archivos, partes y el relato de los hechos. Cada cambio en el relato se guarda como una versión nueva: nada se pisa.</p>
+            </li>
+            <li class="story-step" data-t0="47.8" data-t1="60.2" data-name="Agenda">
+              <span class="story-num">04</span>
+              <h3>Audiencias y vencimientos, a la vista</h3>
+              <p>Se agendan desde la causa y aparecen en el calendario y en la pantalla de inicio.</p>
+            </li>
+            <li class="story-step" data-t0="71.2" data-t1="83.0" data-name="Reportes">
+              <span class="story-num">05</span>
+              <h3>El estudio en cifras, y quién tocó qué</h3>
+              <p>Causas por etapa, reportes que se bajan en una planilla y un historial de cada cambio.</p>
+            </li>
+          </ol>
+          <div class="story-sticky">
+            <div class="story-frame case-video" data-title="Estudio jurídico" data-kicker="Sistema">
+              <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg"
+                     muted playsinline preload="none"></video>
+              <span class="story-badge" aria-hidden="true"><b id="storyNum">01</b> / 05 · <span id="storyName">Inicio</span></span>
+              <button class="case-video-open" type="button" aria-label="Ver el video completo en grande">
+                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+                <span class="case-video-open-txt">Ver completo</span>
+              </button>
+              <div class="story-bar" aria-hidden="true"><i id="storyBar"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="cases">
 
@@ -680,7 +743,8 @@
        En desktop van en 3 columnas separadas por lineas verticales; en celular
        se apilan. La linea que une los pasos es .step-line.
        ========================================================================= -->
-  <section class="section" id="proceso">
+  <!-- section--light: variante clara (prueba). Para volver a la oscura, sacar esa clase. -->
+  <section class="section section--light" id="proceso">
     <div class="wrap">
       <div class="eyebrow">Cómo trabajamos</div>
       <h2 class="section-title">Tres pasos,<br>sin vueltas</h2>
@@ -828,17 +892,52 @@
       <div class="cta-band-label">¿Arrancamos?</div>
       <h2>¿Cuánto tiempo por semana se te va en administrar?</h2>
       <p>
-        Contanos cómo llevás hoy los turnos, la caja o los pedidos, y te decimos qué se puede
-        resolver con un sistema y qué no. Sin costo y sin compromiso.
+        Mové la barra con tus horas y mirá cuánto podrías recuperar. Después nos contás y te
+        decimos qué se puede resolver con un sistema y qué no. Sin costo y sin compromiso.
       </p>
-      <a class="btn-wa-cta"
+
+      <!-- CALCULADORA DE TIEMPO (bloque 11 del JS)
+           Horas por semana x 4,33 semanas x 80% = horas recuperables por mes.
+           El 80% es el resultado real del caso peluqueria: si cambia, tocar
+           AHORRO en el JS y el texto de .calc-note. Arma el mensaje del boton
+           de WhatsApp de abajo con las horas y las tareas tildadas. -->
+      <div class="calc" id="calc">
+        <div class="calc-top">
+          <label class="calc-label" for="calcHoras">Horas por semana en administrar</label>
+          <output class="calc-hours" id="calcHorasOut" for="calcHoras">6 h</output>
+        </div>
+        <input class="calc-range" type="range" id="calcHoras" min="1" max="30" step="1" value="6">
+        <div class="calc-scale" aria-hidden="true"><span>1 h</span><span>15 h</span><span>30 h</span></div>
+
+        <fieldset class="calc-tasks">
+          <legend>¿En qué se te va?</legend>
+          <label class="calc-chip"><input type="checkbox" value="los turnos" checked><span>Turnos</span></label>
+          <label class="calc-chip"><input type="checkbox" value="la caja"><span>Caja</span></label>
+          <label class="calc-chip"><input type="checkbox" value="el stock"><span>Stock</span></label>
+          <label class="calc-chip"><input type="checkbox" value="los pedidos"><span>Pedidos</span></label>
+          <label class="calc-chip"><input type="checkbox" value="contestar consultas por WhatsApp"><span>Consultas por WhatsApp</span></label>
+        </fieldset>
+
+        <div class="calc-result" aria-live="polite">
+          <span class="calc-result-label">Podrías recuperar</span>
+          <strong class="calc-result-num"><span id="calcMes">21</span> horas por mes</strong>
+          <span class="calc-result-sub" id="calcDias">Casi 3 días de trabajo, todos los meses.</span>
+        </div>
+
+        <p class="calc-note">
+          Estimación tomando como referencia el −80% de tiempo en administración de nuestro
+          caso de la peluquería. Cada negocio es distinto: en la charla lo vemos con tus números.
+        </p>
+      </div>
+
+      <a class="btn-wa-cta" id="calcCta"
         href="https://wa.me/5491166920754?text=Hola%2C%20vi%20la%20web%20de%20Techbrothers%20y%20quiero%20saber%20m%C3%A1s"
         target="_blank" rel="noopener noreferrer">
         <svg class="wa-icon" style="width:26px;height:26px" viewBox="0 0 24 24">
           <path
             d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
         </svg>
-        Agendar diagnóstico por WhatsApp
+        <span id="calcCtaText">Enviar por WhatsApp</span>
       </a>
       <p class="cta-note"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>Te contestamos nosotros dos, no un bot</p>
     </div>
@@ -1401,8 +1500,9 @@
 
       function open(inline) {
         const row = inline.closest('.case-row');
-        title.textContent = row ? row.querySelector('.case-client').textContent : '';
-        kicker.textContent = row ? row.querySelector('.case-tag').textContent : '';
+        const wrap = inline.closest('.case-video');   /* fuera de un caso: data-title / data-kicker */
+        title.textContent = row ? row.querySelector('.case-client').textContent : (wrap.dataset.title || '');
+        kicker.textContent = row ? row.querySelector('.case-tag').textContent : (wrap.dataset.kicker || '');
         const src = inline.getAttribute('src') || inline.dataset.src;
         if (vid.getAttribute('src') !== src) vid.src = src;
         vid.poster = inline.poster;
@@ -1524,6 +1624,120 @@
         }, 720);
       }, { threshold: 0.6 }).observe(heroStrip);
     }
+
+    /* -------------------------------------------------------------------------
+       11. CALCULADORA DE TIEMPO (franja de contacto)
+       horas por semana x 52/12 semanas x AHORRO = horas recuperables por mes.
+       AHORRO = 0.8 sale del caso peluqueria (-80% de tiempo en
+       administracion). Es una estimacion y el texto de la pagina lo dice.
+       Cada cambio rearma el link de WhatsApp del boton #calcCta con las
+       horas y las tareas tildadas, asi la consulta llega con contexto.
+       Sin JS, el boton sigue andando con el mensaje generico del HTML.
+    ------------------------------------------------------------------------- */
+    (function () {
+      const range = document.getElementById('calcHoras');
+      const cta = document.getElementById('calcCta');
+      if (!range || !cta) return;
+      const AHORRO = 0.8, TEL = '5491166920754';
+      const out = document.getElementById('calcHorasOut');
+      const mes = document.getElementById('calcMes');
+      const dias = document.getElementById('calcDias');
+      const checks = [...document.querySelectorAll('.calc-tasks input')];
+
+      function lista(items) {
+        if (items.length < 2) return items.join('');
+        return items.slice(0, -1).join(', ') + ' y ' + items[items.length - 1];
+      }
+
+      function update() {
+        const h = +range.value;
+        const recup = Math.round(h * 52 / 12 * AHORRO);
+        const d = recup / 8;
+        out.textContent = h + ' h';
+        mes.textContent = recup;
+        range.style.setProperty('--p', ((h - range.min) / (range.max - range.min) * 100) + '%');
+        dias.textContent = d < .7
+          ? 'Horas que hoy se van en planillas y mensajes.'
+          : d < 1 ? 'Casi una jornada de trabajo entera, todos los meses.'
+          : (Math.abs(d - Math.round(d)) < .15
+              ? Math.round(d) + (Math.round(d) === 1 ? ' día' : ' días')
+              : (d % 1 > .5 ? 'Casi ' + Math.ceil(d) + ' días' : 'Más de ' + Math.floor(d) + (Math.floor(d) === 1 ? ' día' : ' días')))
+            + ' de trabajo, todos los meses.';
+        const tareas = checks.filter(c => c.checked).map(c => c.value);
+        const msg = 'Hola! Vi la web de Techbrothers. Se me van unas ' + h + ' horas por semana en administrar'
+          + (tareas.length ? ' (' + lista(tareas) + ')' : '') + '. ¿Lo charlamos?';
+        cta.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(msg);
+      }
+
+      range.addEventListener('input', update);
+      checks.forEach(c => c.addEventListener('change', update));
+      update();
+    })();
+
+    /* -------------------------------------------------------------------------
+       12. RECORRIDO CON SCROLL (caso estudio juridico)
+       El paso que cruza el medio de la pantalla queda activo: el video salta
+       a su tramo (data-t0..data-t1) y lo repite en loop. La barrita de abajo
+       del video muestra cuanto del tramo va. El video se carga recien cuando
+       el bloque esta por entrar en pantalla.
+       Con movimiento reducido: salta al tramo pero no reproduce solo.
+    ------------------------------------------------------------------------- */
+    (function () {
+      const story = document.getElementById('storyEstudio');
+      if (!story) return;
+      const video = story.querySelector('video');
+      const steps = [...story.querySelectorAll('.story-step')];
+      const num = document.getElementById('storyNum');
+      const name = document.getElementById('storyName');
+      const bar = document.getElementById('storyBar');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let cur = steps[0], inView = false;
+
+      function seg() { return [parseFloat(cur.dataset.t0), parseFloat(cur.dataset.t1)]; }
+
+      function go(step) {
+        if (step === cur && video.getAttribute('src')) return;
+        cur = step;
+        steps.forEach(s => s.classList.toggle('is-active', s === step));
+        num.textContent = String(steps.indexOf(step) + 1).padStart(2, '0');
+        name.textContent = step.dataset.name;
+        if (!video.getAttribute('src')) return;
+        video.currentTime = seg()[0];
+        if (inView && !reduced) video.play().catch(() => {});
+      }
+
+      video.addEventListener('timeupdate', () => {
+        const [a, b] = seg();
+        if (video.currentTime >= b || video.currentTime < a - .5) video.currentTime = a;
+        bar.style.width = Math.max(0, Math.min(1, (video.currentTime - a) / (b - a))) * 100 + '%';
+      });
+
+      /* carga diferida + pausa fuera de pantalla */
+      new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        if (inView && !video.getAttribute('src')) {
+          video.preload = 'auto';   /* con preload="none" no cargaria nunca sin un play() */
+          video.src = video.dataset.src;
+          video.addEventListener('loadedmetadata', () => {
+            video.currentTime = seg()[0];
+            if (inView && !reduced) video.play().catch(() => {});
+          }, { once: true });
+        } else if (inView && !reduced) video.play().catch(() => {});
+        else if (!inView) video.pause();
+      }, { rootMargin: '300px 0px' }).observe(story);
+
+      /* paso activo = el que cruza la franja del medio de la pantalla */
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) go(e.target); });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      steps.forEach(s => io.observe(s));
+
+      /* tocar un paso tambien lo activa (y lo centra) */
+      steps.forEach(s => s.addEventListener('click', () => {
+        s.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        go(s);
+      }));
+    })();
   </script>
 </body>
 
