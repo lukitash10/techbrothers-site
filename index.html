@@ -1715,10 +1715,11 @@
        a) APERTURA DE LA NOTEBOOK. Mientras se scrollea el espacio vacio
           .story-intro, un numero p va de 0 a 1 y mueve las variables CSS de
           la notebook (ver NOTEBOOK 3D en styles.css):
-            0   -> .38  se da vuelta (de espaldas a de frente), cerrada
-            .38 -> .72  se abre la tapa
-            .62 -> .78  se prende la pantalla
-            .80 -> 1    (desktop) pasa de grande y centrada a su columna
+            0   -> .28  se da vuelta (de espaldas a de frente), cerrada
+            .28 -> .52  se abre la tapa
+            .46 -> .58  se prende la pantalla
+            .58 -> .84  queda grande y centrada, con el video andando
+            .84 -> 1    (desktop) pasa de grande y centrada a su columna
           En celular no gira ni se mueve: solo se abre. Si se scrollea para
           atras, todo vuelve.
        b) PASOS. El paso que cruza el medio de la pantalla queda activo: el
@@ -1756,8 +1757,9 @@
         story.style.setProperty('--lap-h', (fit.offsetWidth * .674) + 'px');
         if (wide.matches && !reduced) {
           const g = grid.getBoundingClientRect(), c = sticky.getBoundingClientRect();
-          geo.sIntro = Math.min(g.width * .78 / c.width, innerHeight * .7 / (c.width * .674), 1.7);
-          geo.xIntro = (g.left + g.width / 2) - (c.left + c.width / 2);
+          /* grande: hasta 90% del ancho de la ventana y 90% del alto libre */
+          geo.sIntro = Math.min(innerWidth * .9 / c.width, (innerHeight - 64) * .9 / (c.width * .674), 2.4);
+          geo.xIntro = innerWidth / 2 - (c.left + c.width / 2);
         } else {
           geo = { sIntro: 1, xIntro: 0 };
         }
@@ -1775,19 +1777,22 @@
       function update() {
         raf = 0;
         const p = progress(), d = wide.matches;
-        const yaw = d ? 180 * (1 - ease(seg(p, 0, .38))) : 0;
-        const tilt = lerp(lerp(-28, -10, ease(seg(p, .3, .7))), 0, ease(seg(p, .8, 1)));
-        const lid = lerp(lerp(-90, 6, ease(seg(p, .38, .72))), 0, ease(seg(p, .85, 1)));
-        const dock = ease(seg(p, .8, 1));
+        const yaw = d ? 180 * (1 - ease(seg(p, 0, .28))) : 0;
+        const tilt = lerp(lerp(-28, -8, ease(seg(p, .22, .5))), 0, ease(seg(p, .55, .66)));
+        const lid = lerp(lerp(-90, 4, ease(seg(p, .28, .52))), 0, ease(seg(p, .55, .66)));
+        const dock = d ? ease(seg(p, .84, 1)) : 1;
         fit.style.setProperty('--lap-yaw', yaw.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-tilt', tilt.toFixed(2) + 'deg');
         fit.style.setProperty('--lap-lid', lid.toFixed(2) + 'deg');
-        fit.style.setProperty('--lap-on', seg(p, .62, .78).toFixed(3));
+        fit.style.setProperty('--lap-on', seg(p, .46, .58).toFixed(3));
+        /* halo azul detras mientras esta grande y centrada */
+        story.style.setProperty('--lap-glow', (seg(p, .4, .6) * (1 - dock)).toFixed(3));
         fit.style.setProperty('--lap-s', lerp(geo.sIntro, 1, dock).toFixed(4));
         fit.style.setProperty('--lap-x', lerp(geo.xIntro, 0, dock).toFixed(1) + 'px');
+        story.style.setProperty('--lap-glow-x', lerp(geo.xIntro, 0, dock).toFixed(1) + 'px');
         story.classList.toggle('is-docked', p >= 1);
         story.classList.toggle('is-opening', p > 0 && p < 1);
-        const nowOpen = p >= .65;
+        const nowOpen = p >= .5;
         if (nowOpen !== opened) {
           opened = nowOpen;
           if (opened) playIfReady(); else video.pause();
