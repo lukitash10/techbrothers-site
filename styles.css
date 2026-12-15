@@ -1339,17 +1339,9 @@ body::before {
   .about-layout {
     grid-template-columns: 1.2fr 1fr;
     gap: 3.5rem;
-    align-items: start;
-  }
-
-  /* Las dos columnas arrancan en el mismo borde, pero opticamente no:
-     la tarjeta tiene 1.35rem de padding antes del titulo, mientras que el
-     texto solo carga el medio-interlineado (~6px). Eso dejaba el primer
-     titulo 16px mas abajo que la primera linea de texto. Subimos la columna
-     de tarjetas para que ambas ARRANQUEN a la misma altura visual.
-     Solo en desktop: en celular se apilan y no hay nada que alinear. */
-  .about-cards {
-    margin-top: -16px;
+    /* el texto queda centrado a la altura de las tarjetas: sin esto quedaba
+       arriba y abajo a la izquierda sobraba un hueco */
+    align-items: center;
   }
 }
 
