@@ -212,8 +212,21 @@ body::before {
    barra de arriba para pintar la franja del reloj: con la barra
    semitransparente no la tomaba y se veia la pagina pasar por encima. */
 @media (max-width: 899px) {
+  /* fixed (no sticky) y sin animacion de entrada: Safari 26 en iPhone solo
+     toma el color de una barra fija pegada arriba para pintar la zona del
+     reloj y la barra de direcciones. Con sticky o semitransparente deja
+     ver la pagina pasando por ahi. */
   .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
     background: #000;
+    animation: none;
+  }
+
+  /* la barra fija ya no ocupa lugar: se lo devolvemos al body */
+  body {
+    padding-top: calc(60px + var(--safe-top));
   }
 }
 
@@ -3345,6 +3358,10 @@ html.vbox-lock body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* celular: el escenario ocupa toda la pantalla debajo de la barra y la
+     notebook queda centrada, asi se abre en el medio y no pegada arriba */
+  justify-content: center;
+  min-height: calc(100svh - 60px - var(--safe-top));
   gap: 1.1rem;
   padding: 1rem 0 1.25rem;
 }
@@ -3355,7 +3372,7 @@ html.vbox-lock body {
 }
 
 .story-intro {
-  height: 55vh;
+  height: 60vh;
 }
 
 .story-step {
@@ -3367,7 +3384,7 @@ html.vbox-lock body {
 }
 
 .story-outro {
-  height: 60vh;
+  height: 130vh;
 }
 
 /* la notebook */
