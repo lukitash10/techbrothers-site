@@ -222,6 +222,8 @@ body::before {
     right: 0;
     background: #000;
     animation: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   /* la barra fija ya no ocupa lugar: se lo devolvemos al body */
@@ -3060,6 +3062,44 @@ html.vbox-lock body {
 }
 
 /* =========================================
+   CELULAR: MENOS AIRE ENTRE SECCIONES
+   Los espacios pensados para compu (10rem) quedaban como pantallas casi
+   vacias en el celular. Aca se achican solo por debajo de 768px.
+========================================= */
+@media (max-width: 767px) {
+  .section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  #servicios.section--light {
+    padding-bottom: 3rem;
+  }
+
+  .section-rule + .section--light {
+    padding-top: 3rem;
+  }
+
+  .services-header,
+  .cases-intro {
+    margin-bottom: 2rem;
+  }
+
+  .steps-layout {
+    margin-top: 2.25rem;
+  }
+
+  .about-layout {
+    margin-top: 2rem;
+  }
+
+  .cta-band {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+}
+
+/* =========================================
    NOTEBOOK 3D DEL RECORRIDO
    Dibujada en CSS a 1000px de ancho (tapa 1000x640, pantalla 960x600 =
    16:10, base de 500px de profundidad) y escalada al tamano de la caja.
@@ -4204,5 +4244,17 @@ html.vbox-lock body {
   .pstory .story-intro,
   .pstory .story-outro {
     height: 0;
+  }
+}
+
+/* celular: menos aire alrededor de los recorridos (va al final para ganarle
+   a los margenes de .story y .pstory definidos arriba) */
+@media (max-width: 767px) {
+  .story {
+    margin-bottom: 3rem;
+  }
+
+  .pstory {
+    margin: 2.5rem 0 3rem;
   }
 }
