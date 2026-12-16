@@ -4258,3 +4258,29 @@ html.vbox-lock body {
     margin: 2.5rem 0 3rem;
   }
 }
+
+/* celular: hero mas compacto para que en la primera pantalla entren el
+   titulo, el boton y los tres trabajos (navegador, notebook y celular).
+   El boton "Ver los 5 casos" se oculta aca: los tres trabajos de abajo ya
+   llevan a los casos y es lo que sigue al bajar. */
+@media (max-width: 767px) {
+  .hero {
+    padding-top: 1.75rem;
+    /* sin alto minimo ni centrado: el contenido arranca pegado a la barra
+       en vez de flotar en el medio con aire arriba */
+    min-height: 0;
+    justify-content: flex-start;
+  }
+
+  .hero-layout {
+    gap: 2rem;
+  }
+
+  .hero-tag {
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-ctas .btn-ghost {
+    display: none;
+  }
+}
