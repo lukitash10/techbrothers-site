@@ -139,6 +139,11 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* lo que se ve si el celular "estira" la pagina arriba o abajo */
+  background: #000;
+  /* alto de la franja del reloj/notch en iPhone (0 en compu). Necesita
+     viewport-fit=cover en el meta viewport. */
+  --safe-top: env(safe-area-inset-top, 0px);
 }
 
 body {
@@ -193,12 +198,23 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.25rem;
-  height: 60px;
+  /* en iPhone la barra se extiende por detras del reloj (--safe-top), asi
+     el contenido ya no se ve pasar por encima de ella */
+  padding: var(--safe-top) 1.25rem 0;
+  height: calc(60px + var(--safe-top));
   background: rgba(0, 0, 0, .72);
   animation: navDrop .5s var(--ease-expo) both;
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* En celular la barra va negra opaca. Safari (iPhone) usa el color de la
+   barra de arriba para pintar la franja del reloj: con la barra
+   semitransparente no la tomaba y se veia la pagina pasar por encima. */
+@media (max-width: 899px) {
+  .nav {
+    background: #000;
+  }
 }
 
 .nav::after {
@@ -323,8 +339,8 @@ body::before {
 
 @media (min-width: 768px) {
   .nav {
-    padding: 0 3rem;
-    height: 64px;
+    padding: var(--safe-top) 3rem 0;
+    height: calc(64px + var(--safe-top));
   }
 
   .nav-links {
@@ -539,6 +555,10 @@ body::before {
 
 .hero-wrap {
   max-width: 1180px;
+  /* el hero es flex en columna y .wrap centra con margin auto: sin este
+     width el bloque se achicaba al ancho del titulo (pasaba en celular y
+     tablet desde que se saco la bajada) y los equipos quedaban mas chicos */
+  width: 100%;
 }
 
 .hero-layout {
@@ -3319,7 +3339,7 @@ html.vbox-lock body {
 
 .story-stage {
   position: sticky;
-  top: 60px;
+  top: calc(60px + var(--safe-top));
   z-index: 2;
   align-self: start;
   display: flex;
@@ -3628,7 +3648,7 @@ html.vbox-lock body {
 .pstory-stage {
   grid-area: 1 / 1;
   position: sticky;
-  top: 60px;
+  top: calc(60px + var(--safe-top));
   z-index: 2;
   align-self: start;
   display: flex;

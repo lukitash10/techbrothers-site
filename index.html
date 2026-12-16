@@ -115,7 +115,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Techbrothers — Sistemas a medida para negocios de CABA</title>
   <meta name="description" content="Sistemas de gestión, sitios y chatbots de WhatsApp para negocios de CABA. Hechos a medida por dos hermanos, andando en semanas." />
   <meta name="theme-color" content="#000000" />
@@ -1348,7 +1348,8 @@
 
     function updateNavActive() {
       navRaf = 0;
-      const line = 64 + innerHeight * .35;
+      const navH = document.querySelector('.nav')?.offsetHeight || 64;
+      const line = navH + innerHeight * .35;
       let current = null;
       navSections.forEach(sec => {
         const r = sec.getBoundingClientRect();
