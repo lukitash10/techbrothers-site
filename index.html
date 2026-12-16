@@ -1153,6 +1153,17 @@
 
        RENDIMIENTO: cada canvas anima SOLO mientras su seccion esta en
        pantalla (IntersectionObserver). Fuera de pantalla no gasta nada.
+       CELULAR:
+         - Al scrollear, la barra de direcciones del navegador aparece y
+           desaparece y eso dispara "resize" con otro alto. Antes cada resize
+           volvia a sortear todas las particulas (saltaban de lugar). Ahora
+           solo se re-sortean si cambia el ancho (girar el celular); si cambia
+           solo el alto, se ajusta el canvas y los puntos siguen donde estaban.
+         - El canvas se dibuja a la densidad de la pantalla (hasta 2x): sin
+           eso en celular los puntos y lineas se veian borrosos.
+         - El efecto del cursor es solo para mouse: un toque con el dedo
+           dejaba un "cursor" fantasma clavado donde se toco.
+         - Menos puntos en pantallas chicas (ver init).
        MOVIMIENTO REDUCIDO: si el sistema lo pide, dibuja un cuadro quieto y
        no anima.
     ------------------------------------------------------------------------- */
@@ -1164,7 +1175,7 @@
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const mouse = { x: -9999, y: -9999, active: false };
       const pts = [];
-      let W = 0, H = 0, running = false, raf = 0;
+      let W = 0, H = 0, dpr = 1, running = false, raf = 0;
 
       function Particle() {
         this.x = Math.random() * W;
@@ -1176,9 +1187,14 @@
         this.a = 0.25 + Math.random() * 0.35;
       }
 
+      /* o.n es para una pantalla de compu (~1440x900). En pantallas mas
+         chicas se usan menos puntos para que la densidad sea la misma: con
+         75 puntos en un celular quedaba una telarana de lineas detras del
+         texto. */
       function init() {
         pts.length = 0;
-        for (let i = 0; i < o.n; i++) pts.push(new Particle());
+        const n = Math.round(o.n * Math.min(1, Math.max(.5, (W * H) / (1440 * 900))));
+        for (let i = 0; i < n; i++) pts.push(new Particle());
       }
 
       function draw() {
@@ -1261,25 +1277,38 @@
       }
 
       function resize() {
-        W = canvas.width = section.offsetWidth;
-        H = canvas.height = section.offsetHeight;
-        init();
-        if (reduced) draw();
+        const w = section.offsetWidth, h = section.offsetHeight;
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        if (w === W && h === H && d === dpr) return;
+        const widthChanged = w !== W;
+        W = w; H = h; dpr = d;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (widthChanged || !pts.length) init();
+        else pts.forEach(p => { if (p.y > H) p.y = Math.random() * H; });
+        if (reduced || !running) draw();
       }
 
-      section.addEventListener('mousemove', e => {
+      /* solo mouse: con el dedo, pointermove no llega como 'mouse' */
+      section.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
         const r = section.getBoundingClientRect();
         mouse.x = e.clientX - r.left;
         mouse.y = e.clientY - r.top;
         mouse.active = true;
       });
-      section.addEventListener('mouseleave', () => {
+      section.addEventListener('pointerleave', () => {
         mouse.x = -9999;
         mouse.y = -9999;
         mouse.active = false;
       });
 
       window.addEventListener('resize', resize);
+      /* el alto de la seccion tambien puede cambiar sin resize de ventana */
+      new ResizeObserver(resize).observe(section);
       resize();
       if (reduced) return;
 
@@ -1304,26 +1333,33 @@
 
     /* -------------------------------------------------------------------------
        5. LINK ACTIVO EN LA BARRA
-       Subraya el link de la seccion que se esta mirando. El rootMargin
-       '-60px 0px -50% 0px' hace que una seccion cuente como "activa" recien
-       cuando llega a la mitad superior de la pantalla; sin eso el subrayado
-       parpadea entre dos secciones.
+       Subraya el link de la seccion que se esta mirando: la que cruza una
+       linea imaginaria al 35% de la pantalla (debajo de la barra). Arriba de
+       la primera seccion (en el hero) no se subraya ninguno.
+       Antes era un IntersectionObserver con threshold .25: como Casos es muy
+       alta (tiene la notebook y el celular), nunca llegaba a verse un 25% de
+       ella a la vez y el subrayado se quedaba en la seccion anterior (por eso
+       al tocar "Casos" marcaba "Servicios").
     ------------------------------------------------------------------------- */
     const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
     const sectionIds = [...navAnchors].map(a => a.getAttribute('href').slice(1));
     const navSections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+    let navRaf = 0;
 
-    const navActiveObserver = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          navAnchors.forEach(a => {
-            a.classList.toggle('nav-active', a.getAttribute('href') === '#' + e.target.id);
-          });
-        }
+    function updateNavActive() {
+      navRaf = 0;
+      const line = 64 + innerHeight * .35;
+      let current = null;
+      navSections.forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) current = sec.id;
       });
-    }, { threshold: 0.25, rootMargin: '-60px 0px -50% 0px' });
+      navAnchors.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + current));
+    }
 
-    navSections.forEach(s => navActiveObserver.observe(s));
+    addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(updateNavActive); }, { passive: true });
+    addEventListener('resize', updateNavActive);
+    updateNavActive();
 
     /* -------------------------------------------------------------------------
        6. LUZ QUE SIGUE AL MOUSE EN LAS TARJETAS
