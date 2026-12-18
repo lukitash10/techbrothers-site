@@ -1368,16 +1368,18 @@ body::before {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
-  margin-top: 3rem;
 }
 
 @media (min-width: 768px) {
   .about-layout {
     grid-template-columns: 1.2fr 1fr;
     gap: 3.5rem;
-    /* el texto queda centrado a la altura de las tarjetas: sin esto quedaba
-       arriba y abajo a la izquierda sobraba un hueco */
-    align-items: center;
+    align-items: start;
+  }
+
+  /* las tarjetas arrancan a la altura del titulo, no del "NOSOTROS" */
+  .about-cards {
+    margin-top: 2.1rem;
   }
 }
 
@@ -3088,10 +3090,6 @@ html.vbox-lock body {
 
   .steps-layout {
     margin-top: 2.25rem;
-  }
-
-  .about-layout {
-    margin-top: 2rem;
   }
 
   .cta-band {
