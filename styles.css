@@ -947,7 +947,8 @@ body::before {
 
 @media (min-width: 768px) {
   .section {
-    padding: 10rem 3rem;
+    /* antes 10rem: entre dos secciones quedaban ~320px vacios */
+    padding: 6.5rem 3rem;
   }
 }
 
@@ -3053,11 +3054,11 @@ html.vbox-lock body {
   }
 
   #servicios.section--light {
-    padding-bottom: 7rem;
+    padding-bottom: 5rem;
   }
 
   .section-rule + .section--light {
-    padding-top: 7rem;
+    padding-top: 5rem;
   }
 }
 
