@@ -2804,7 +2804,7 @@ footer p {
 .vbox {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 220;   /* arriba de la barra (200) y de la ficha de caso (210) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4282,5 +4282,405 @@ html.vbox-lock body {
 
   .hero-ctas .btn-ghost {
     display: none;
+  }
+}
+
+/* =========================================
+   CASOS: TARJETAS QUE SE APILAN (bloque 9 del JS)
+   Cada .stack-card es sticky: queda pegada debajo de la barra y la
+   siguiente se apoya encima, 14px mas abajo (--i = orden). El JS pone
+   --cover (0 a 1) segun cuanto la tapa la de arriba: se achica y oscurece.
+========================================= */
+.stack {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.stack-card {
+  --cover: 0;
+  position: sticky;
+  top: calc(60px + var(--safe-top) + 1rem + var(--i) * 14px);
+  display: grid;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #121214;
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 -24px 50px -24px rgba(0, 0, 0, .9);
+  cursor: pointer;
+  transform: scale(calc(1 - var(--cover) * .05));
+  transform-origin: 50% 0;
+  transition: border-color .3s;
+}
+
+.stack-card:hover {
+  border-color: rgba(10, 132, 255, .45);
+}
+
+/* oscurece la tarjeta tapada */
+.stack-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #000;
+  opacity: calc(var(--cover) * .6);
+  pointer-events: none;
+}
+
+.stack-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0b0d14;
+}
+
+.stack-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.stack-media--empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(10, 132, 255, .4), transparent 60%),
+    linear-gradient(135deg, #0c1a2e, #05070d);
+}
+
+.stack-media--empty b {
+  display: block;
+  font: 700 clamp(1.2rem, 3vw, 1.7rem) var(--f-display);
+  letter-spacing: -.02em;
+  color: #fff;
+}
+
+.stack-media--empty span {
+  font-size: .82rem;
+  color: rgba(255, 255, 255, .6);
+}
+
+.stack-play {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .32rem .7rem .32rem .35rem;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 600;
+}
+
+.stack-play i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--neon-fill);
+}
+
+.stack-play i::before {
+  content: '';
+  margin-left: 2px;
+  border-left: 6px solid #fff;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.stack-tx {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.3rem 1.35rem 1.5rem;
+}
+
+.stack-num {
+  font: 800 2.6rem/1 var(--f-display);
+  color: rgba(10, 132, 255, .38);
+  margin-bottom: .55rem;
+}
+
+.stack-meta {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stack-tx h3 {
+  font: 700 clamp(1.45rem, 3vw, 2.1rem)/1.1 var(--f-display);
+  letter-spacing: -.03em;
+  color: #fff;
+  margin: .4rem 0 .5rem;
+}
+
+.stack-tx p {
+  color: var(--text-muted);
+  font-size: .95rem;
+  line-height: 1.55;
+  margin-bottom: 1.1rem;
+}
+
+.stack-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 1.2rem;
+  border-radius: 99px;
+  background: rgba(10, 132, 255, .12);
+  border: 1px solid rgba(10, 132, 255, .4);
+  color: #fff;
+  font: 600 .9rem var(--f-body);
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.stack-card:hover .stack-btn,
+.stack-btn:focus-visible {
+  background: var(--neon-fill);
+}
+
+@media (min-width: 768px) {
+  .stack-card {
+    top: calc(64px + var(--safe-top) + 1.5rem + var(--i) * 16px);
+    grid-template-columns: 1.3fr 1fr;
+    min-height: 420px;
+  }
+
+  .stack-media {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .stack-tx {
+    padding: 2rem 2.25rem;
+  }
+
+  .stack-num {
+    font-size: 3.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-card {
+    position: relative;
+    top: 0;
+    transform: none;
+  }
+}
+
+/* =========================================
+   FICHA DEL CASO (#caseSheet, bloque 9 del JS)
+   Se abre con "Ver el caso". Usa los mismos estilos de texto de siempre
+   (.case-block, .case-foot, .case-pending...). En celular sube desde abajo.
+========================================= */
+html.sheet-lock,
+html.sheet-lock body {
+  overflow: hidden;
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.sheet-panel {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(88vh, 900px);
+  display: flex;
+  flex-direction: column;
+  background: #121214;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 22px;
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .9), 0 0 60px -20px rgba(10, 132, 255, .35);
+  opacity: 0;
+  transform: translateY(24px) scale(.98);
+  transition: opacity .35s var(--ease-expo), transform .45s var(--ease-expo);
+}
+
+.sheet.is-open .sheet-backdrop {
+  opacity: 1;
+}
+
+.sheet.is-open .sheet-panel {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.35rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-kicker {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--neon-mid);
+}
+
+.sheet-head h3 {
+  font: 700 1.5rem/1.15 var(--f-display);
+  letter-spacing: -.02em;
+  color: #fff;
+  margin-top: .25rem;
+}
+
+.sheet-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sheet-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.35rem 1.6rem;
+}
+
+/* poster del video: al tocarlo abre el visor en grande */
+.sheet-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(64, 156, 255, .25);
+  border-radius: 14px;
+  background: #0b0d14 center top / cover no-repeat;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.sheet-video[hidden] {
+  display: none;
+}
+
+.sheet-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, rgba(0, 0, 0, .55));
+}
+
+.sheet-video span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .7rem 1.2rem .7rem .7rem;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, .65);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-weight: 600;
+  font-size: .9rem;
+  white-space: nowrap;
+  transition: transform .3s var(--ease-expo);
+}
+
+.sheet-video:hover span {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.sheet-video span i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--neon-fill);
+}
+
+.sheet-video span i::before {
+  content: '';
+  margin-left: 3px;
+  border-left: 10px solid #fff;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+
+@media (max-width: 767px) {
+  .sheet {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sheet-panel {
+    width: 100%;
+    max-height: 90svh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    transform: translateY(100%);
+  }
+
+  .sheet-body {
+    padding-bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel,
+  .sheet-backdrop {
+    transition: none;
   }
 }

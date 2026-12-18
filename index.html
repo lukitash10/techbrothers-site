@@ -17,7 +17,7 @@
   ------------------
     <nav class="nav">              Barra fija con logo, links y boton WhatsApp
     <section class="hero">         Primera pantalla: texto + tres trabajos reales en capas
-    <section id="casos">           Lista expandible de casos (ver abajo)
+    <section id="casos">           Recorridos + tarjetas de casos que se apilan
     <section id="servicios">       4 tarjetas de servicio
     <section id="proceso">         Los 3 pasos de trabajo
     <section id="nosotros">        Quienes somos + 4 tarjetas de valor
@@ -27,60 +27,35 @@
 
   COMO AGREGAR UN CASO NUEVO
   --------------------------
-    Los casos viven en <div class="cases">, agrupados por tipo con
-    <h3 class="cases-group">. Cada caso es un <div class="case-row"> con esta
-    estructura, y hay que respetarla porque el JS y la accesibilidad dependen
-    de ella:
+    Los casos son tarjetas que se apilan al bajar, dentro de <div class="stack">.
+    Cada caso es un <article class="stack-card">; lo mas facil es copiar uno:
 
-      <div class="case-row" id="caso-NOMBRE">              <- id unico
-        <button class="case-head" aria-expanded="false"
-                aria-controls="caso-NOMBRE-panel">          <- mismo id + "-panel"
-          <span class="case-client">    Cliente
-          <span class="case-tag">       Sistema | Chatbot | Sitio
-          <span class="case-year">      Ano
-          <span class="case-resumen">   Una linea, se ve con la fila cerrada
-          <span class="case-plus">      El icono +, gira 135 grados al abrir
-        </button>
-        <div class="case-panel" id="caso-NOMBRE-panel" role="region">
-          <div class="case-panel-inner">
-            <div class="case-text">     Problema / Lo que hicimos / El resultado
-            <figure class="case-media"> Video o captura
-          </div>
+      <article class="stack-card" id="caso-NOMBRE"     <- id unico, empieza con "caso-"
+               style="--i:5"                           <- orden (0, 1, 2...)
+               data-title="Cliente" data-kicker="Sitio | Sistema | Chatbot"
+               data-video="assets/x.mp4" data-poster="assets/x.jpg">  <- si tiene video
+        <div class="stack-media">  el video (con data-src) o .stack-media--empty
+        <div class="stack-tx">     numero, tipo y ano, nombre, una linea, boton
+        <div class="stack-detail" hidden>
+          Problema / Lo que hicimos / El resultado / stack (.case-block, .case-foot)
         </div>
-      </div>
+      </article>
 
-    OJO con estas tres cosas:
-      1. aria-controls del boton TIENE que coincidir con el id del panel.
-         Si no coinciden, la fila no abre (el JS busca por ese id).
-      2. El id del row debe empezar con "caso-". El smooth scroll global
-         ignora a proposito los links que empiezan asi, para que el hash
-         cambie de verdad y el acordeon lo escuche.
-      3. Solo una fila abierta por vez. Es intencional, no lo saques.
+    "Ver el caso" abre la ficha #caseSheet con el contenido de .stack-detail.
+    Los links a #caso-NOMBRE (hero, servicios) bajan hasta la tarjeta y abren
+    su ficha.
 
-  COMO CARGAR EL VIDEO O LA CAPTURA DE UN CASO
-  --------------------------------------------
-    Hoy cada caso sin material tiene un placeholder:
+  COMO CARGAR EL VIDEO DE UN CASO
+  -------------------------------
+    En el .stack-media de la tarjeta:
 
-      <figure class="case-media" data-media-pending>
-        <div class="case-media-slot"><span>Video del sistema andando</span></div>
-      </figure>
+      <video data-src="assets/peluqueria.mp4" poster="assets/peluqueria.jpg"
+             muted loop playsinline preload="none"></video>
+      <span class="stack-play"><i></i>Video 0:40</span>
 
-    Para cargarlo, reemplaza TODO el <figure> por:
-
-      <figure class="case-media">
-        <video data-src="assets/peluqueria.mp4" poster="assets/peluqueria.jpg"
-               muted loop playsinline preload="none"></video>
-      </figure>
-
-    Ejemplos reales ya cargados: caso-estudio (assets/estudio.mp4),
-    caso-gts (assets/gts.mp4) y caso-energies (assets/energies.mp4), cada
-    uno con su poster .jpg sacado del propio video con ffmpeg. Los dos usan la variante ancha
-    (case-panel-inner--wide), el boton "Ver en grande" que abre el visor
-    #vbox y data-peek en el .case-row para la miniatura flotante.
-
-    Usa data-src y NO src. El JS del acordeon pasa data-src a src recien
-    cuando se abre la fila: asi el video no se descarga al entrar a la pagina.
-    Para una imagen es igual: <img data-src="..." alt="...">.
+    y en el <article> sumar data-video y data-poster con los mismos archivos
+    (los usa la ficha para abrir el video en grande). Usa data-src y NO src:
+    el JS lo carga recien cuando la tarjeta se acerca a la pantalla.
 
   QUEDA PENDIENTE DE COMPLETAR
   ----------------------------
@@ -94,7 +69,7 @@
     hay que renombrarlos tambien alla:
       #heroStage .stage-float ...... composicion del hero (parallax)
       [data-chat] .................. conversaciones del bot (hero y caso perfumeria)
-      .case-row .case-head ......... acordeon de casos
+      .stack-card #caseSheet ....... tarjetas de casos y su ficha (bloque 9)
       .reveal ...................... elementos que entran al hacer scroll
       .hero-circuit .cta-circuit ... canvas de particulas (hero y franja final)
       #storyEstudio .story-step .... recorrido con scroll del caso estudio (bloque 12)
@@ -302,8 +277,8 @@
   </section>
 
   <!-- =========================================================================
-       CASOS — lista expandible
-       Agrupados por tipo de trabajo. Para agregar uno nuevo, ver la seccion
+       CASOS — dos recorridos (notebook y celular) + tarjetas que se apilan
+       Para agregar uno nuevo, ver la seccion
        "COMO AGREGAR UN CASO NUEVO" del comentario que abre este archivo.
 
        Los bloques amarillos <p class="case-pending"> marcan datos que faltan.
@@ -314,8 +289,7 @@
       <div class="eyebrow">Casos</div>
       <h2 class="section-title">Lo que ya construimos</h2>
       <p class="section-sub cases-intro">
-        Cinco proyectos entregados. Abrí cualquiera para ver qué hicimos; los que
-        dicen <span class="cases-intro-video">Video</span> muestran el recorrido completo.
+        Cinco proyectos entregados. Tocá cualquiera para ver qué hicimos.
       </p>
 
 
@@ -531,249 +505,183 @@
         </div>
       </div>
 
-      <div class="cases">
-
-        <h3 class="cases-group">Sistemas de gestión a medida</h3>
-
-        <div class="case-row" id="caso-peluqueria">
-          <button class="case-head" type="button" aria-expanded="false" aria-controls="caso-peluqueria-panel">
-            <span class="case-client">Peluquería · ac_teamok</span>
-            <span class="case-tag">Sistema</span>
-            <span class="case-year">2025</span>
-            <span class="case-resumen">Turnos, stock y caja en un solo lugar</span>
-            <span class="case-plus" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </span>
-          </button>
-          <div class="case-panel" id="caso-peluqueria-panel" role="region">
-            <div class="case-panel-inner">
-              <div class="case-text">
-                <div class="case-block">
-                  <h4>El problema</h4>
-                  <p>El dueño perdía horas por semana en planillas de Excel mal completadas: turnos que se pisaban, stock sin control y caja que no cerraba. Toda la gestión en papel y anotaciones que se perdían.</p>
-                </div>
-                <div class="case-block">
-                  <h4>Lo que hicimos</h4>
-                  <p>Un sistema propio para el local: agenda de turnos, control de stock en tiempo real, cierre de caja digital y métricas del negocio accesibles desde el celular.</p>
-                </div>
-                <div class="case-block">
-                  <h4>El resultado</h4>
-                  <p>El dueño dejó de administrar en papel. Hoy carga un turno en segundos y ve la caja del día sin abrir una planilla.</p>
-                </div>
-                <div class="case-metrics-row"><div class="cm-item"><strong>−80%</strong><small>Tiempo en administración</small></div><div class="cm-item"><strong>0</strong><small>Errores de caja</small></div></div>
-                <div class="case-foot">
-                  <span class="case-stack">React · Supabase · PostgreSQL</span>
-                </div>
-                <p class="case-pending">PENDIENTE: confirmar si ac_teamok autoriza que usemos su nombre.</p>
-              </div>
-              
-          <figure class="case-media" data-media-pending>
-            <div class="case-media-slot">
-              <span>Video del sistema andando</span>
-            </div>
-          </figure>
-            </div>
+      <!-- =====================================================================
+           LISTA DE CASOS — tarjetas que se apilan
+           Cada caso es un <article class="stack-card" id="caso-NOMBRE">. Al
+           bajar, cada tarjeta queda pegada arriba (sticky) y la siguiente se
+           apoya encima, como un mazo; la de abajo se achica y oscurece un poco
+           (--cover, bloque 9 del JS). El video de la tarjeta corre solo, sin
+           sonido, mientras se ve.
+           "Ver el caso" (o tocar la tarjeta) abre la ficha #caseSheet con el
+           contenido de .stack-detail: problema, lo que hicimos, resultado,
+           stack y los bloques amarillos .case-pending si faltan datos.
+           Para agregar un caso: copiar un <article>, cambiar id, --i (orden),
+           data-title / data-kicker, data-video / data-poster (si tiene video)
+           y los textos.
+           ===================================================================== -->
+      <div class="stack">
+        <article class="stack-card" id="caso-gts" style="--i:0" data-title="Global Tech Secure" data-kicker="Sitio" data-video="assets/gts.mp4" data-poster="assets/gts.jpg">
+          <div class="stack-media">
+            <video data-src="assets/gts.mp4" poster="assets/gts.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 0:40</span>
           </div>
-        </div>
-        <div class="case-row" id="caso-estudio" data-peek="assets/estudio.jpg">
-          <button class="case-head" type="button" aria-expanded="false" aria-controls="caso-estudio-panel">
-            <span class="case-client">Estudio jurídico</span>
-            <span class="case-tag">Sistema</span>
-            <span class="case-year">2026</span>
-            <span class="case-resumen">Gestión de expedientes y clientes</span>
-            <span class="case-video-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video <span class="case-video-dur">1:27</span></span>
-            <span class="case-plus" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </span>
-          </button>
-          <div class="case-panel" id="caso-estudio-panel" role="region">
-            <div class="case-panel-inner case-panel-inner--wide">
-              <div class="case-text">
-                <div class="case-block">
-                  <h4>El problema</h4>
-                  <p>COMPLETAR: cómo llevaban los expedientes antes del sistema.</p>
-                </div>
-                <div class="case-block">
-                  <h4>Lo que hicimos</h4>
-                  <p>LexSaaS: un sistema propio para el estudio. Cada expediente se carga con su número, carátula, fecha, jurisdicción, fuero y juzgado, y desde ahí se maneja todo: archivos, contactos y partes del caso, relatos de los hechos con historial de versiones (cada cambio queda guardado, nunca se pisa), agenda, búsqueda global y auditoría de quién tocó qué.</p>
-                </div>
-                <div class="case-block">
-                  <h4>El resultado</h4>
-                  <p>COMPLETAR: qué cambió para el estudio, idealmente con un número.</p>
-                </div>
-
-                <div class="case-foot">
-                  <span class="case-stack">COMPLETAR: stack</span>
-                </div>
-                <p class="case-pending">PENDIENTE: ya tengo el video y el "lo que hicimos". Me falta el problema de antes, el resultado y el stack. Sin chatbot conectado — no mencionar WhatsApp acá.</p>
-              </div>
-
-          <figure class="case-media">
-            <div class="case-video">
-              <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg"
-                     muted loop playsinline preload="none"></video>
-              <button class="case-video-open" type="button" aria-label="Ver el video en grande">
-                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                <span class="case-video-open-txt">Ver en grande</span>
-              </button>
-            </div>
-          </figure>
-            </div>
+          <div class="stack-tx">
+            <span class="stack-num">01</span>
+            <span class="stack-meta">Sitio institucional · 2026</span>
+            <h3>Global Tech Secure</h3>
+            <p>Distribuidora de seguridad con más de 30 años</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
           </div>
-        </div>
-        <h3 class="cases-group">Sitios institucionales</h3>
-
-        <div class="case-row" id="caso-gts" data-peek="assets/gts.jpg">
-          <button class="case-head" type="button" aria-expanded="false" aria-controls="caso-gts-panel">
-            <span class="case-client">Global Tech Secure</span>
-            <span class="case-tag">Sitio</span>
-            <span class="case-year">2026</span>
-            <span class="case-resumen">Distribuidora de seguridad con más de 30 años</span>
-            <span class="case-video-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video <span class="case-video-dur">0:40</span></span>
-            <span class="case-plus" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </span>
-          </button>
-          <div class="case-panel" id="caso-gts-panel" role="region">
-            <div class="case-panel-inner case-panel-inner--wide">
-              <div class="case-text">
-                <div class="case-block">
-                  <h4>El problema</h4>
-                  <p>Una empresa que representa doce marcas internacionales de radares, biometría y detección perimetral, y le vende a gobierno y a grandes compañías, necesitaba un sitio a la altura de ese portfolio.</p>
-                </div>
-                <div class="case-block">
-                  <h4>Lo que hicimos</h4>
-                  <p>Sitio institucional completo: grilla de las doce soluciones con ficha por marca, sección Nosotros en solapas, módulo de eventos con cuenta regresiva y descarga de recordatorio al calendario, formulario de contacto y mapa de la sede.</p>
-                </div>
-                <div class="case-block">
-                  <h4>El resultado</h4>
-                  <p>El equipo comercial dejó de mandar PDFs sueltos: hoy manda un link donde el prospecto recorre el catálogo y consulta desde ahí.</p>
-                </div>
-                
-                <div class="case-foot">
-                  <span class="case-stack">HTML · CSS · JavaScript · PHP</span>
-            <a class="case-ext" href="https://globaltechsec.netlify.app/" target="_blank" rel="noopener noreferrer"
-               onclick="event.stopPropagation()">
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>Una empresa que representa doce marcas internacionales de radares, biometría y detección perimetral, y le vende a gobierno y a grandes compañías, necesitaba un sitio a la altura de ese portfolio.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>Sitio institucional completo: grilla de las doce soluciones con ficha por marca, sección Nosotros en solapas, módulo de eventos con cuenta regresiva y descarga de recordatorio al calendario, formulario de contacto y mapa de la sede.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>El equipo comercial dejó de mandar PDFs sueltos: hoy manda un link donde el prospecto recorre el catálogo y consulta desde ahí.</p>
+              </div>
+              <div class="case-foot">
+              <span class="case-stack">HTML · CSS · JavaScript · PHP</span>
+              <a class="case-ext" href="https://globaltechsec.netlify.app/" target="_blank" rel="noopener noreferrer">
               Visitar
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
-            </a>
-                </div>
+              </a>
               </div>
-              
-          <figure class="case-media">
-            <div class="case-video">
-              <video data-src="assets/gts.mp4" poster="assets/gts.jpg"
-                     muted loop playsinline preload="none"></video>
-              <button class="case-video-open" type="button" aria-label="Ver el video en grande">
-                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                <span class="case-video-open-txt">Ver en grande</span>
-              </button>
-            </div>
-          </figure>
-            </div>
           </div>
-        </div>
-        <div class="case-row" id="caso-energies" data-peek="assets/energies.jpg">
-          <button class="case-head" type="button" aria-expanded="false" aria-controls="caso-energies-panel">
-            <span class="case-client">Global Tech Energies</span>
-            <span class="case-tag">Sitio</span>
-            <span class="case-year">2026</span>
-            <span class="case-resumen">Films de enfriamiento radiativo para industria</span>
-            <span class="case-video-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video <span class="case-video-dur">0:40</span></span>
-            <span class="case-plus" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </span>
-          </button>
-          <div class="case-panel" id="caso-energies-panel" role="region">
-            <div class="case-panel-inner case-panel-inner--wide">
-              <div class="case-text">
-                <div class="case-block">
-                  <h4>El problema</h4>
-                  <p>Distribuidor oficial de los films SolCold, una tecnología que baja la temperatura de una superficie sin consumir electricidad. El producto es técnico y necesitaba explicarse solo, sin un vendedor al lado.</p>
-                </div>
-                <div class="case-block">
-                  <h4>Lo que hicimos</h4>
-                  <p>Sitio con la línea de productos explicada uno por uno, sección de sostenibilidad, el marco normativo que obliga a las empresas a controlar el estrés térmico, preguntas frecuentes y formulario de contacto.</p>
-                </div>
-                <div class="case-block">
-                  <h4>El resultado</h4>
-                  <p>La empresa pasó a tener un lugar propio donde explicar una tecnología que casi nadie conoce, en vez de depender del sitio del fabricante.</p>
-                </div>
-                
-                <div class="case-foot">
-                  <span class="case-stack">HTML · CSS · JavaScript</span>
-            <a class="case-ext" href="https://www.globaltechenergies.com/" target="_blank" rel="noopener noreferrer"
-               onclick="event.stopPropagation()">
+        </article>
+        <article class="stack-card" id="caso-estudio" style="--i:1" data-title="Estudio jurídico" data-kicker="Sistema" data-video="assets/estudio.mp4" data-poster="assets/estudio.jpg">
+          <div class="stack-media">
+            <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 1:27</span>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">02</span>
+            <span class="stack-meta">Sistema de gestión · 2026</span>
+            <h3>Estudio jurídico</h3>
+            <p>Gestión de expedientes y clientes</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>COMPLETAR: cómo llevaban los expedientes antes del sistema.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>LexSaaS: un sistema propio para el estudio. Cada expediente se carga con su número, carátula, fecha, jurisdicción, fuero y juzgado, y desde ahí se maneja todo: archivos, contactos y partes del caso, relatos de los hechos con historial de versiones (cada cambio queda guardado, nunca se pisa), agenda, búsqueda global y auditoría de quién tocó qué.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>COMPLETAR: qué cambió para el estudio, idealmente con un número.</p>
+              </div>
+              <div class="case-foot">
+              <span class="case-stack">COMPLETAR: stack</span>
+              </div>
+              <p class="case-pending">PENDIENTE: ya tengo el video y el "lo que hicimos". Me falta el problema de antes, el resultado y el stack. Sin chatbot conectado — no mencionar WhatsApp acá.</p>
+          </div>
+        </article>
+        <article class="stack-card" id="caso-energies" style="--i:2" data-title="Global Tech Energies" data-kicker="Sitio" data-video="assets/energies.mp4" data-poster="assets/energies.jpg">
+          <div class="stack-media">
+            <video data-src="assets/energies.mp4" poster="assets/energies.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 0:40</span>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">03</span>
+            <span class="stack-meta">Sitio institucional · 2026</span>
+            <h3>Global Tech Energies</h3>
+            <p>Films de enfriamiento radiativo para industria</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>Distribuidor oficial de los films SolCold, una tecnología que baja la temperatura de una superficie sin consumir electricidad. El producto es técnico y necesitaba explicarse solo, sin un vendedor al lado.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>Sitio con la línea de productos explicada uno por uno, sección de sostenibilidad, el marco normativo que obliga a las empresas a controlar el estrés térmico, preguntas frecuentes y formulario de contacto.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>La empresa pasó a tener un lugar propio donde explicar una tecnología que casi nadie conoce, en vez de depender del sitio del fabricante.</p>
+              </div>
+              <div class="case-foot">
+              <span class="case-stack">HTML · CSS · JavaScript</span>
+              <a class="case-ext" href="https://www.globaltechenergies.com/" target="_blank" rel="noopener noreferrer">
               Visitar
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
-            </a>
-                </div>
-                
+              </a>
               </div>
-              
-          <figure class="case-media">
-            <div class="case-video">
-              <video data-src="assets/energies.mp4" poster="assets/energies.jpg"
-                     muted loop playsinline preload="none"></video>
-              <button class="case-video-open" type="button" aria-label="Ver el video en grande">
-                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                <span class="case-video-open-txt">Ver en grande</span>
-              </button>
-            </div>
-          </figure>
-            </div>
           </div>
-        </div>
-        <h3 class="cases-group">Chatbots y automatizaciones</h3>
-
-        <div class="case-row" id="caso-perfumeria" data-peek="assets/perfumeria.jpg">
-          <button class="case-head" type="button" aria-expanded="false" aria-controls="caso-perfumeria-panel">
-            <span class="case-client">Perfumería</span>
-            <span class="case-tag">Chatbot</span>
-            <span class="case-year">2025</span>
-            <span class="case-resumen">Consultas y pedidos por WhatsApp, automáticos</span>
-            <span class="case-video-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Video <span class="case-video-dur">0:44</span></span>
-            <span class="case-plus" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </span>
-          </button>
-          <div class="case-panel" id="caso-perfumeria-panel" role="region">
-            <div class="case-panel-inner">
-              <div class="case-text">
-                <div class="case-block">
-                  <h4>El problema</h4>
-                  <p>Las consultas por WhatsApp llegaban todo el día — precio, stock, horarios — y se contestaban a mano entre cliente y cliente. Muchas quedaban sin respuesta hasta el otro día.</p>
-                </div>
-                <div class="case-block">
-                  <h4>Lo que hicimos</h4>
-                  <p>Un bot sobre la API de WhatsApp Business que consulta el stock real, responde precio y disponibilidad, arma el pedido y pregunta si lo retiran o se lo envían.</p>
-                </div>
-                <div class="case-block">
-                  <h4>El resultado</h4>
-                  <p>Las consultas repetidas se responden solas al instante, a cualquier hora. El mostrador solo atiende lo que el bot no puede resolver.</p>
-                </div>
-                
-                <div class="case-foot">
-                  <span class="case-stack">n8n · Supabase · WhatsApp Business API</span>
-                </div>
-                
+        </article>
+        <article class="stack-card" id="caso-perfumeria" style="--i:3" data-title="Perfumería" data-kicker="Chatbot" data-video="assets/perfumeria.mp4" data-poster="assets/perfumeria.jpg">
+          <div class="stack-media">
+            <video data-src="assets/perfumeria.mp4" poster="assets/perfumeria.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 0:44</span>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">04</span>
+            <span class="stack-meta">Chatbot de WhatsApp · 2025</span>
+            <h3>Perfumería</h3>
+            <p>Consultas y pedidos por WhatsApp, automáticos</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>Las consultas por WhatsApp llegaban todo el día — precio, stock, horarios — y se contestaban a mano entre cliente y cliente. Muchas quedaban sin respuesta hasta el otro día.</p>
               </div>
-              
-          <figure class="case-media">
-            <div class="case-video case-video--chat" data-title="Perfumería" data-kicker="Chatbot">
-              <video data-src="assets/perfumeria.mp4" poster="assets/perfumeria.jpg"
-                     muted loop playsinline preload="none"></video>
-              <button class="case-video-open" type="button" aria-label="Ver el video en grande">
-                <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-                <span class="case-video-open-txt">Ver en grande</span>
-              </button>
-            </div>
-            <figcaption>Grabación real de una conversación con el bot (acelerada en las esperas)</figcaption>
-          </figure>
-            </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>Un bot sobre la API de WhatsApp Business que consulta el stock real, responde precio y disponibilidad, arma el pedido y pregunta si lo retiran o se lo envían.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>Las consultas repetidas se responden solas al instante, a cualquier hora. El mostrador solo atiende lo que el bot no puede resolver.</p>
+              </div>
+              <div class="case-foot">
+              <span class="case-stack">n8n · Supabase · WhatsApp Business API</span>
+              </div>
           </div>
-        </div>
+        </article>
+        <article class="stack-card" id="caso-peluqueria" style="--i:4" data-title="Peluquería · ac_teamok" data-kicker="Sistema">
+          <div class="stack-media stack-media--empty">
+            <div><b>Turnos · Stock · Caja</b><span>Sistema a medida</span></div>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">05</span>
+            <span class="stack-meta">Sistema de gestión · 2025</span>
+            <h3>Peluquería · ac_teamok</h3>
+            <p>Turnos, stock y caja en un solo lugar</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>El dueño perdía horas por semana en planillas de Excel mal completadas: turnos que se pisaban, stock sin control y caja que no cerraba. Toda la gestión en papel y anotaciones que se perdían.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>Un sistema propio para el local: agenda de turnos, control de stock en tiempo real, cierre de caja digital y métricas del negocio accesibles desde el celular.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>El dueño dejó de administrar en papel. Hoy carga un turno en segundos y ve la caja del día sin abrir una planilla.</p>
+              </div>
+              <div class="case-metrics-row"><div class="cm-item"><strong>−80%</strong><small>Tiempo en administración</small></div><div class="cm-item"><strong>0</strong><small>Errores de caja</small></div></div>
+              <div class="case-foot">
+              <span class="case-stack">React · Supabase · PostgreSQL</span>
+              </div>
+              <p class="case-pending">PENDIENTE: confirmar si ac_teamok autoriza que usemos su nombre.</p>
+          </div>
+        </article>
       </div>
+
     </div>
   </section>
 
@@ -1061,9 +969,31 @@
     </div>
   </div>
 
-  <!-- Miniatura que sigue al cursor sobre las filas con video (bloque 9c del JS) -->
-  <div class="case-peek" id="casePeek" aria-hidden="true">
-    <span class="case-peek-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+  <!-- =========================================================================
+       FICHA DE CASO (bloque 9 del JS)
+       La abre "Ver el caso" en las tarjetas de la lista. El JS copia adentro
+       el .stack-detail de la tarjeta. El poster del video abre el visor #vbox.
+       Se cierra con la X, con Esc o tocando afuera.
+       ========================================================================= -->
+  <div class="sheet" id="caseSheet" hidden>
+    <div class="sheet-backdrop" data-sheet-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <div>
+          <span class="sheet-kicker" id="sheetKicker"></span>
+          <h3 id="sheetTitle"></h3>
+        </div>
+        <button class="sheet-close" type="button" data-sheet-close aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <button class="sheet-video" id="sheetVideo" type="button" hidden>
+          <span><i></i>Ver el video</span>
+        </button>
+        <div class="case-text" id="sheetDetail"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1530,76 +1460,123 @@
     })();
 
     /* -------------------------------------------------------------------------
-       9. ACORDEON DE CASOS
-       Una sola fila abierta por vez.
-
-       CARGA DIFERIDA DEL MEDIA: los <video>/<img> de cada caso se escriben con
-       data-src en vez de src. Este bloque lo pasa a src recien cuando la fila
-       se abre, asi entrar a la pagina no descarga cinco videos. Si pones src
-       directo en el HTML, perdes esa optimizacion.
-
-       El despliegue usa grid-template-rows de 0fr a 1fr (ver styles.css). Es
-       la unica forma de animar "de 0 a la altura que le toque" sin saber esa
-       altura de antemano ni tener que medirla por JS.
-
-       LINKS DIRECTOS: entrar con #caso-perfumeria en la URL abre esa fila.
-       Escucha 'hashchange' ademas del load porque hacer click en un link
-       interno NO recarga la pagina — sin ese listener, los links del hero a un
-       caso no abrian nada.
+       9. CASOS: TARJETAS QUE SE APILAN + FICHA
+       a) APILADO. Las .stack-card son sticky (CSS). En cada scroll se mide
+          cuanto tapa cada tarjeta a la anterior y se pone --cover (0 a 1):
+          la de abajo se achica y oscurece. Su video se pausa cuando queda
+          mas de la mitad tapada.
+       b) VIDEOS. Cargan (data-src -> src) recien cuando la tarjeta se acerca
+          a la pantalla y corren solos, sin sonido, mientras se ven.
+       c) FICHA. "Ver el caso" o tocar la tarjeta abre #caseSheet con su
+          .stack-detail. El poster de arriba abre el video en el visor.
+       LINKS DIRECTOS: los links a #caso-NOMBRE (hero, servicios) bajan hasta
+       la tarjeta y abren su ficha. Entrar con #caso-NOMBRE en la URL tambien.
+       Con movimiento reducido: sin apilado ni videos solos.
     ------------------------------------------------------------------------- */
     (function () {
-      const rows = document.querySelectorAll('.case-row');
-      if (!rows.length) return;
+      const cards = [...document.querySelectorAll('.stack-card')];
+      if (!cards.length) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sheet = document.getElementById('caseSheet');
+      const sKick = document.getElementById('sheetKicker');
+      const sTitle = document.getElementById('sheetTitle');
+      const sDetail = document.getElementById('sheetDetail');
+      const sVideo = document.getElementById('sheetVideo');
+      const visible = new Set();
+      let raf = 0, lastFocus = null, current = null, closeTimer = 0;
 
-      const heads = [...rows].map(r => r.querySelector('.case-head'));
-
-      function close(head) {
-        head.setAttribute('aria-expanded', 'false');
-        document.getElementById(head.getAttribute('aria-controls')).classList.remove('is-open');
+      function load(v) {
+        if (v && !v.getAttribute('src') && v.dataset.src) { v.preload = 'auto'; v.src = v.dataset.src; }
       }
 
-      function open(head) {
-        head.setAttribute('aria-expanded', 'true');
-        const panel = document.getElementById(head.getAttribute('aria-controls'));
-        panel.classList.add('is-open');
-
-        /* carga diferida: el src real vive en data-src hasta que se abre */
-        panel.querySelectorAll('video[data-src], img[data-src]').forEach(m => {
-          m.src = m.dataset.src;
-          delete m.dataset.src;
-          if (m.tagName === 'VIDEO') m.play().catch(() => {});
+      /* a) cuanto tapa la tarjeta siguiente a cada una */
+      function update() {
+        raf = 0;
+        cards.forEach((c, i) => {
+          const next = cards[i + 1];
+          let cover = 0;
+          if (next && !reduced) {
+            const r = c.getBoundingClientRect(), n = next.getBoundingClientRect();
+            cover = Math.max(0, Math.min(1, (r.bottom - n.top) / r.height));
+          }
+          c.style.setProperty('--cover', cover.toFixed(3));
+          const v = c.querySelector('video');
+          if (!v) return;
+          const play = visible.has(c) && cover < .5 && !reduced && sheet.hidden;
+          if (play) { load(v); v.play().catch(() => {}); } else v.pause();
         });
       }
+      const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
 
-      heads.forEach(head => {
-        head.addEventListener('click', () => {
-          const wasOpen = head.getAttribute('aria-expanded') === 'true';
-          heads.forEach(h => {
-            close(h);
-            /* al cerrar, pausamos el video para no gastar bateria */
-            document.getElementById(h.getAttribute('aria-controls'))
-              .querySelectorAll('video').forEach(v => v.pause());
-          });
-          if (!wasOpen) open(head);
-        });
+      /* b) solo trabajar mientras la lista esta cerca de la pantalla */
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => { if (e.isIntersecting) { visible.add(e.target); load(e.target.querySelector('video')); } else visible.delete(e.target); });
+        update();
+      }, { rootMargin: '200px 0px' });
+      cards.forEach(c => io.observe(c));
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+
+      /* c) ficha */
+      function open(card) {
+        current = card;
+        sKick.textContent = card.querySelector('.stack-meta').textContent;
+        sTitle.textContent = card.dataset.title;
+        sDetail.innerHTML = card.querySelector('.stack-detail').innerHTML;
+        if (card.dataset.video) {
+          sVideo.hidden = false;
+          sVideo.style.backgroundImage = 'url("' + card.dataset.poster + '")';
+        } else sVideo.hidden = true;
+        lastFocus = document.activeElement;
+        clearTimeout(closeTimer);
+        sheet.hidden = false;
+        document.documentElement.classList.add('sheet-lock');
+        requestAnimationFrame(() => sheet.classList.add('is-open'));
+        sheet.querySelector('.sheet-body').scrollTop = 0;
+        sheet.querySelector('.sheet-close').focus({ preventScroll: true });
+        update();
+      }
+
+      function close() {
+        if (sheet.hidden) return;
+        sheet.classList.remove('is-open');
+        document.documentElement.classList.remove('sheet-lock');
+        closeTimer = setTimeout(() => { sheet.hidden = true; update(); }, 350);
+        if (/^#caso-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+        if (lastFocus) lastFocus.focus({ preventScroll: true });
+      }
+
+      cards.forEach(card => card.addEventListener('click', () => open(card)));
+      sheet.querySelectorAll('[data-sheet-close]').forEach(el => el.addEventListener('click', close));
+      document.addEventListener('keydown', e => {
+        /* si el visor de video esta abierto, Esc cierra solo el visor */
+        if (e.key === 'Escape' && document.getElementById('vbox').hidden) close();
+      });
+      sVideo.addEventListener('click', () => {
+        if (!current || !window.tbVideo) return;
+        window.tbVideo({ src: current.dataset.video, poster: current.dataset.poster,
+                         title: current.dataset.title, kicker: current.dataset.kicker });
       });
 
-      /* Abrir la fila que apunte el hash, tanto al cargar como al
-         clickear un link interno (eso no recarga la pagina) */
-      function openFromHash() {
-        const hash = location.hash;
-        if (!hash || !/^#caso-[\w-]+$/.test(hash)) return;
-        const row = document.querySelector(hash);
-        if (!row) return;
-        const head = row.querySelector('.case-head');
-        if (!head) return;
-        heads.forEach(close);
-        open(head);
-        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      /* links directos a un caso: bajar hasta la tarjeta y abrir su ficha */
+      function openId(id) {
+        const card = document.getElementById(id);
+        if (!card || !card.classList.contains('stack-card')) return false;
+        /* salto directo (sin animar): la ficha se abre enseguida y al
+           cerrarla la tarjeta ya esta en pantalla */
+        const html = document.documentElement, prev = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        card.scrollIntoView({ block: 'center' });
+        html.style.scrollBehavior = prev;
+        open(card);
+        return true;
       }
-
-      openFromHash();
-      window.addEventListener('hashchange', openFromHash);
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#caso-"]');
+        if (a && openId(a.getAttribute('href').slice(1))) e.preventDefault();
+      });
+      if (/^#caso-[\w-]+$/.test(location.hash)) openId(location.hash.slice(1));
+      addEventListener('hashchange', () => { if (/^#caso-[\w-]+$/.test(location.hash)) openId(location.hash.slice(1)); });
     })();
 
     /* -------------------------------------------------------------------------
@@ -1680,53 +1657,8 @@
       })));
       box.querySelectorAll('[data-vbox-close]').forEach(el => el.addEventListener('click', close));
       document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    })();
-
-    /* -------------------------------------------------------------------------
-       9c. MINIATURA FLOTANTE EN LAS FILAS CON VIDEO
-       En computadora, al pasar el mouse por una fila cerrada que tiene
-       data-peek="poster.jpg", aparece una miniatura que sigue al cursor:
-       avisa que adentro hay un video antes de abrirlo. Solo con mouse real
-       (hover: hover), nunca en celular, y no con movimiento reducido.
-    ------------------------------------------------------------------------- */
-    (function () {
-      const peek = document.getElementById('casePeek');
-      if (!peek || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let x = 0, y = 0, tx = 0, ty = 0, raf = 0, active = null;
-
-      function loop() {
-        x += (tx - x) * (reduced ? 1 : .18);
-        y += (ty - y) * (reduced ? 1 : .18);
-        const tilt = reduced ? 0 : Math.max(-8, Math.min(8, (tx - x) * .12));
-        peek.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${tilt}deg)`;
-        raf = active ? requestAnimationFrame(loop) : 0;
-      }
-      function place(e) {
-        tx = e.clientX + 28;
-        ty = e.clientY - 150;
-        if (tx + 260 > innerWidth - 12) tx = e.clientX - 288;
-        if (ty < 70) ty = e.clientY + 24;
-      }
-
-      document.querySelectorAll('.case-row[data-peek]').forEach(row => {
-        const head = row.querySelector('.case-head');
-        head.addEventListener('mouseenter', e => {
-          if (head.getAttribute('aria-expanded') === 'true') return;
-          peek.style.backgroundImage = `url("${row.dataset.peek}")`;
-          active = row; place(e); x = tx; y = ty + 14;
-          peek.classList.add('is-on');
-          if (!raf) raf = requestAnimationFrame(loop);
-        });
-        head.addEventListener('mousemove', e => {
-          if (active !== row) return;
-          if (head.getAttribute('aria-expanded') === 'true') { peek.classList.remove('is-on'); return; }
-          place(e);
-        });
-        const hide = () => { if (active === row) { active = null; peek.classList.remove('is-on'); } };
-        head.addEventListener('mouseleave', hide);
-        head.addEventListener('click', hide);
-      });
+      /* para la ficha de caso (bloque 9) */
+      window.tbVideo = open;
     })();
 
     /* -------------------------------------------------------------------------
