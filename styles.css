@@ -4684,3 +4684,19 @@ html.sheet-lock body {
     transition: none;
   }
 }
+
+/* Slogan "Vos trae el problema. / Nosotros, la solucion.": cada linea entra
+   entera, sin cortarse. El tamano sale del ancho de la columna del texto
+   (cqi = 1% de .hero-copy): ~10.4cqi es lo maximo para que la linea mas
+   larga entre justa. Navegadores viejos usan el clamp de siempre. */
+.hero-copy {
+  container-type: inline-size;
+}
+
+.hero-h1 {
+  font-size: clamp(1.75rem, 10.4cqi, 3.55rem);
+}
+
+.hero-line > span {
+  white-space: nowrap;
+}
