@@ -4699,3 +4699,14 @@ html.sheet-lock body {
 .hero-line > span {
   white-space: nowrap;
 }
+
+/* etiqueta "Proyecto propio" en la tarjeta que no es de un cliente */
+.stack-own {
+  display: inline-block;
+  padding: .18rem .5rem;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
