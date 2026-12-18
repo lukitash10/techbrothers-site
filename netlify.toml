@@ -1,0 +1,6 @@
+# Netlify publica solo la carpeta public/ (la pagina). El resto del repo
+# (.git, .claude, archivos de trabajo) no se sube nunca.
+# No hay paso de compilacion: es HTML, CSS y JS tal cual.
+[build]
+  publish = "public"
+  command = ""
