@@ -431,13 +431,6 @@
                 <span class="case-video-open-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
                 Ver la grabación real
               </button>
-              <nav class="pstory-dots" aria-label="Pasos del recorrido del chatbot">
-            <button class="pstory-dot is-active" type="button" aria-label="Ir al paso 1: Contesta al toque, a cualquier hora"></button>
-            <button class="pstory-dot" type="button" aria-label="Ir al paso 2: Entiende lo que buscan"></button>
-            <button class="pstory-dot" type="button" aria-label="Ir al paso 3: Precio y disponibilidad, sin esperar"></button>
-            <button class="pstory-dot" type="button" aria-label="Ir al paso 4: Arma el pedido"></button>
-            <button class="pstory-dot" type="button" aria-label="Ir al paso 5: Cierra la venta"></button>
-              </nav>
             </div>
 
             <!-- CELULAR 3D (CSS puro): dibujado a 380x800 y escalado (--ph-k).
@@ -519,13 +512,106 @@
            y los textos.
            ===================================================================== -->
       <div class="stack">
-        <article class="stack-card" id="caso-gts" style="--i:0" data-title="Global Tech Secure" data-kicker="Sitio" data-video="assets/gts.mp4" data-poster="assets/gts.jpg">
+        <article class="stack-card" id="caso-peluqueria" style="--i:0" data-title="Peluquería · ac_teamok" data-kicker="Sistema" data-video="assets/peluqueria.mp4" data-poster="assets/peluqueria.jpg">
+          <div class="stack-media">
+            <video data-src="assets/peluqueria.mp4" poster="assets/peluqueria.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 1:38</span>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">01</span>
+            <span class="stack-meta">Sistema de gestión · 2025</span>
+            <h3>Peluquería · ac_teamok</h3>
+            <p>Turnos, stock y caja en un solo lugar</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>El dueño perdía horas por semana en planillas de Excel mal completadas: turnos que se pisaban, stock sin control y caja que no cerraba. Toda la gestión en papel y anotaciones que se perdían.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>Un sistema propio para el local: agenda de turnos, control de stock en tiempo real, cierre de caja digital y métricas del negocio accesibles desde el celular.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>El dueño dejó de administrar en papel. Hoy carga un turno en segundos y ve la caja del día sin abrir una planilla.</p>
+              </div>
+              <div class="case-metrics-row"><div class="cm-item"><strong>−80%</strong><small>Tiempo en administración</small></div><div class="cm-item"><strong>0</strong><small>Errores de caja</small></div></div>
+              <div class="case-foot">
+              <span class="case-stack">React · Supabase · PostgreSQL</span>
+              </div>
+              <p class="case-pending">PENDIENTE: confirmar si ac_teamok autoriza que usemos su nombre.</p>
+          </div>
+        </article>
+        <article class="stack-card" id="caso-perfumeria" style="--i:1" data-title="Perfumería" data-kicker="Chatbot" data-video="assets/perfumeria.mp4" data-poster="assets/perfumeria.jpg">
+          <div class="stack-media">
+            <video data-src="assets/perfumeria.mp4" poster="assets/perfumeria.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 0:44</span>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">02</span>
+            <span class="stack-meta">Chatbot de WhatsApp · 2025</span>
+            <h3>Perfumería</h3>
+            <p>Consultas y pedidos por WhatsApp, automáticos</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>Las consultas por WhatsApp llegaban todo el día — precio, stock, horarios — y se contestaban a mano entre cliente y cliente. Muchas quedaban sin respuesta hasta el otro día.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>Un bot sobre la API de WhatsApp Business que consulta el stock real, responde precio y disponibilidad, arma el pedido y pregunta si lo retiran o se lo envían.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>Las consultas repetidas se responden solas al instante, a cualquier hora. El mostrador solo atiende lo que el bot no puede resolver.</p>
+              </div>
+              <div class="case-foot">
+              <span class="case-stack">n8n · Supabase · WhatsApp Business API</span>
+              </div>
+          </div>
+        </article>
+        <article class="stack-card" id="caso-estudio" style="--i:2" data-title="Estudio jurídico" data-kicker="Sistema" data-video="assets/estudio.mp4" data-poster="assets/estudio.jpg">
+          <div class="stack-media">
+            <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg" muted loop playsinline preload="none"></video>
+            <span class="stack-play"><i></i>Video 1:27</span>
+          </div>
+          <div class="stack-tx">
+            <span class="stack-num">03</span>
+            <span class="stack-meta">Sistema de gestión · 2026</span>
+            <h3>Estudio jurídico</h3>
+            <p>Gestión de expedientes y clientes</p>
+            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stack-detail" hidden>
+              <div class="case-block">
+              <h4>El problema</h4>
+              <p>COMPLETAR: cómo llevaban los expedientes antes del sistema.</p>
+              </div>
+              <div class="case-block">
+              <h4>Lo que hicimos</h4>
+              <p>LexSaaS: un sistema propio para el estudio. Cada expediente se carga con su número, carátula, fecha, jurisdicción, fuero y juzgado, y desde ahí se maneja todo: archivos, contactos y partes del caso, relatos de los hechos con historial de versiones (cada cambio queda guardado, nunca se pisa), agenda, búsqueda global y auditoría de quién tocó qué.</p>
+              </div>
+              <div class="case-block">
+              <h4>El resultado</h4>
+              <p>COMPLETAR: qué cambió para el estudio, idealmente con un número.</p>
+              </div>
+              <div class="case-foot">
+              <span class="case-stack">COMPLETAR: stack</span>
+              </div>
+              <p class="case-pending">PENDIENTE: ya tengo el video y el "lo que hicimos". Me falta el problema de antes, el resultado y el stack. Sin chatbot conectado — no mencionar WhatsApp acá.</p>
+          </div>
+        </article>
+        <article class="stack-card" id="caso-gts" style="--i:3" data-title="Global Tech Secure" data-kicker="Sitio" data-video="assets/gts.mp4" data-poster="assets/gts.jpg">
           <div class="stack-media">
             <video data-src="assets/gts.mp4" poster="assets/gts.jpg" muted loop playsinline preload="none"></video>
             <span class="stack-play"><i></i>Video 0:40</span>
           </div>
           <div class="stack-tx">
-            <span class="stack-num">01</span>
+            <span class="stack-num">04</span>
             <span class="stack-meta">Sitio institucional · 2026</span>
             <h3>Global Tech Secure</h3>
             <p>Distribuidora de seguridad con más de 30 años</p>
@@ -553,44 +639,13 @@
               </div>
           </div>
         </article>
-        <article class="stack-card" id="caso-estudio" style="--i:1" data-title="Estudio jurídico" data-kicker="Sistema" data-video="assets/estudio.mp4" data-poster="assets/estudio.jpg">
-          <div class="stack-media">
-            <video data-src="assets/estudio.mp4" poster="assets/estudio.jpg" muted loop playsinline preload="none"></video>
-            <span class="stack-play"><i></i>Video 1:27</span>
-          </div>
-          <div class="stack-tx">
-            <span class="stack-num">02</span>
-            <span class="stack-meta">Sistema de gestión · 2026</span>
-            <h3>Estudio jurídico</h3>
-            <p>Gestión de expedientes y clientes</p>
-            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="stack-detail" hidden>
-              <div class="case-block">
-              <h4>El problema</h4>
-              <p>COMPLETAR: cómo llevaban los expedientes antes del sistema.</p>
-              </div>
-              <div class="case-block">
-              <h4>Lo que hicimos</h4>
-              <p>LexSaaS: un sistema propio para el estudio. Cada expediente se carga con su número, carátula, fecha, jurisdicción, fuero y juzgado, y desde ahí se maneja todo: archivos, contactos y partes del caso, relatos de los hechos con historial de versiones (cada cambio queda guardado, nunca se pisa), agenda, búsqueda global y auditoría de quién tocó qué.</p>
-              </div>
-              <div class="case-block">
-              <h4>El resultado</h4>
-              <p>COMPLETAR: qué cambió para el estudio, idealmente con un número.</p>
-              </div>
-              <div class="case-foot">
-              <span class="case-stack">COMPLETAR: stack</span>
-              </div>
-              <p class="case-pending">PENDIENTE: ya tengo el video y el "lo que hicimos". Me falta el problema de antes, el resultado y el stack. Sin chatbot conectado — no mencionar WhatsApp acá.</p>
-          </div>
-        </article>
-        <article class="stack-card" id="caso-energies" style="--i:2" data-title="Global Tech Energies" data-kicker="Sitio" data-video="assets/energies.mp4" data-poster="assets/energies.jpg">
+        <article class="stack-card" id="caso-energies" style="--i:4" data-title="Global Tech Energies" data-kicker="Sitio" data-video="assets/energies.mp4" data-poster="assets/energies.jpg">
           <div class="stack-media">
             <video data-src="assets/energies.mp4" poster="assets/energies.jpg" muted loop playsinline preload="none"></video>
             <span class="stack-play"><i></i>Video 0:40</span>
           </div>
           <div class="stack-tx">
-            <span class="stack-num">03</span>
+            <span class="stack-num">05</span>
             <span class="stack-meta">Sitio institucional · 2026</span>
             <h3>Global Tech Energies</h3>
             <p>Films de enfriamiento radiativo para industria</p>
@@ -616,68 +671,6 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
               </a>
               </div>
-          </div>
-        </article>
-        <article class="stack-card" id="caso-perfumeria" style="--i:3" data-title="Perfumería" data-kicker="Chatbot" data-video="assets/perfumeria.mp4" data-poster="assets/perfumeria.jpg">
-          <div class="stack-media">
-            <video data-src="assets/perfumeria.mp4" poster="assets/perfumeria.jpg" muted loop playsinline preload="none"></video>
-            <span class="stack-play"><i></i>Video 0:44</span>
-          </div>
-          <div class="stack-tx">
-            <span class="stack-num">04</span>
-            <span class="stack-meta">Chatbot de WhatsApp · 2025</span>
-            <h3>Perfumería</h3>
-            <p>Consultas y pedidos por WhatsApp, automáticos</p>
-            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="stack-detail" hidden>
-              <div class="case-block">
-              <h4>El problema</h4>
-              <p>Las consultas por WhatsApp llegaban todo el día — precio, stock, horarios — y se contestaban a mano entre cliente y cliente. Muchas quedaban sin respuesta hasta el otro día.</p>
-              </div>
-              <div class="case-block">
-              <h4>Lo que hicimos</h4>
-              <p>Un bot sobre la API de WhatsApp Business que consulta el stock real, responde precio y disponibilidad, arma el pedido y pregunta si lo retiran o se lo envían.</p>
-              </div>
-              <div class="case-block">
-              <h4>El resultado</h4>
-              <p>Las consultas repetidas se responden solas al instante, a cualquier hora. El mostrador solo atiende lo que el bot no puede resolver.</p>
-              </div>
-              <div class="case-foot">
-              <span class="case-stack">n8n · Supabase · WhatsApp Business API</span>
-              </div>
-          </div>
-        </article>
-        <article class="stack-card" id="caso-peluqueria" style="--i:4" data-title="Peluquería · ac_teamok" data-kicker="Sistema" data-video="assets/peluqueria.mp4" data-poster="assets/peluqueria.jpg">
-          <div class="stack-media">
-            <video data-src="assets/peluqueria.mp4" poster="assets/peluqueria.jpg" muted loop playsinline preload="none"></video>
-            <span class="stack-play"><i></i>Video 1:38</span>
-          </div>
-          <div class="stack-tx">
-            <span class="stack-num">05</span>
-            <span class="stack-meta">Sistema de gestión · 2025</span>
-            <h3>Peluquería · ac_teamok</h3>
-            <p>Turnos, stock y caja en un solo lugar</p>
-            <button class="stack-btn" type="button" aria-haspopup="dialog">Ver el caso <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="stack-detail" hidden>
-              <div class="case-block">
-              <h4>El problema</h4>
-              <p>El dueño perdía horas por semana en planillas de Excel mal completadas: turnos que se pisaban, stock sin control y caja que no cerraba. Toda la gestión en papel y anotaciones que se perdían.</p>
-              </div>
-              <div class="case-block">
-              <h4>Lo que hicimos</h4>
-              <p>Un sistema propio para el local: agenda de turnos, control de stock en tiempo real, cierre de caja digital y métricas del negocio accesibles desde el celular.</p>
-              </div>
-              <div class="case-block">
-              <h4>El resultado</h4>
-              <p>El dueño dejó de administrar en papel. Hoy carga un turno en segundos y ve la caja del día sin abrir una planilla.</p>
-              </div>
-              <div class="case-metrics-row"><div class="cm-item"><strong>−80%</strong><small>Tiempo en administración</small></div><div class="cm-item"><strong>0</strong><small>Errores de caja</small></div></div>
-              <div class="case-foot">
-              <span class="case-stack">React · Supabase · PostgreSQL</span>
-              </div>
-              <p class="case-pending">PENDIENTE: confirmar si ac_teamok autoriza que usemos su nombre.</p>
           </div>
         </article>
         <!-- Proyecto propio (no es de un cliente): lleva la etiqueta en
@@ -1897,8 +1890,8 @@
        c) CHAT SOLO. Con la pantalla prendida la conversacion se escribe
           sola, mensaje por mensaje, con "escribiendo..." antes de cada
           respuesta del bot. Al terminar espera unos segundos y empieza de
-          nuevo. El texto de la izquierda y los puntitos siguen al paso del
-          ultimo mensaje; los puntitos saltan a un paso. Se pausa cuando el
+          nuevo. El texto de la izquierda sigue al paso del ultimo mensaje.
+          Se pausa cuando el
           bloque sale de pantalla y sigue desde donde estaba al volver.
           CHAT es la conversacion REAL de la grabacion, tal cual (incluidas
           las faltas de tipeo del cliente). Cada mensaje dice a que paso
